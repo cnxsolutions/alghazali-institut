@@ -21,7 +21,9 @@
 #   - fpm et cron sous l'uid 9007, en lecture seule, sans capacité ;
 #   - nginx avec deploy/nginx-alghazali-site.conf lui-même, devant fpm ;
 #   - chaque contenu publié rendu par nginx (tests/fumee-pages.php) ;
-#   - la liaison avec Madrasapp, réponse simulée (tests/madrasapp.php).
+#   - la liaison avec Madrasapp, réponse simulée (tests/madrasapp.php) ;
+#   - l'ouverture du nouveau site, le retour à l'ancien (tests/bascule.php),
+#     puis le nouveau site lui-même (tests/nouveau-site.php).
 # Il ne dépend d'aucun fichier hors du dépôt.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
@@ -285,10 +287,22 @@ grep -q '"statut":"ok"' "$TMP/up.txt" || echec "/up par cgi-fcgi : $(head -c 300
 ok "/up par cgi-fcgi, SCRIPT_FILENAME=/var/www/alghazali-site/public/index.php : ok"
 
 # Les adresses que deploy.sh vérifie après la bascule : la même commande.
-CHEMINS="$(wp post list --post_type=page,ag_course --post_status=publish \
-  --orderby=menu_order --order=ASC --posts_per_page=40 --field=url 2>/dev/null \
-  | sed -E 's#^https?://[^/]+##' | grep -E '^/([a-z0-9][a-z0-9/-]*/)?$' || true)"
-if [[ "$(grep -c . <<< "$CHEMINS")" -lt 5 ]] || ! grep -qx / <<< "$CHEMINS"; then
+# shellcheck disable=SC2016  # code PHP
+chemins() {
+  {
+    wp post list --post_type=page,ag_course --post_status=publish \
+      --orderby=menu_order --order=ASC --posts_per_page=40 --field=url 2>/dev/null
+    wp eval '
+      if ( class_exists( "ImamMalik\\Core\\CoursePages" ) ) {
+        $course = ImamMalik\Core\Courses::catalogue()->all()[0] ?? null;
+        echo null === $course ? "" : ImamMalik\Core\CoursePages::url( $course ), "\n";
+      } elseif ( post_type_exists( "ag_course" ) ) {
+        echo home_url( "/formations/" ), "\n";
+      }' 2>/dev/null
+  } | sed -E 's#^https?://[^/]+##' | grep -E '^/([a-z0-9][a-z0-9/%-]*/)?$' || true
+}
+CHEMINS="$(chemins)"
+if [[ "$(grep -c . <<< "$CHEMINS")" -lt 6 ]] || ! grep -qx / <<< "$CHEMINS" || ! grep -qx /formations/ <<< "$CHEMINS"; then
   echec "pages relevées comme dans deploy.sh : $CHEMINS"
 fi
 ok "pages relevées comme dans deploy.sh : $(grep -c . <<< "$CHEMINS") adresses, l'accueil en « / »"
@@ -321,7 +335,6 @@ ok "/up -> $SANTE"
 while IFS= read -r chemin; do
   attendu "http://$DOMAIN$chemin" 200
 done <<< "$CHEMINS"
-attendu "http://$DOMAIN/formations/" 200
 attendu "http://$DOMAIN/robots.txt" 200
 attendu "http://$DOMAIN/wp-sitemap.xml" 200
 attendu "http://$DOMAIN/page-qui-n-existe-pas/" 404
@@ -400,12 +413,29 @@ docker stop -t 20 "$P-cron" >/dev/null
 ok "service cron : une passe sans erreur, arrêt immédiat sur SIGTERM"
 
 # En dernier : cette étape change de thème et d'extension sur la base de test.
-etape "Nouveau site : dans l'image, pas encore en service"
-wp plugin deactivate al-ghazzali-institut >/dev/null 2>&1
-wp plugin activate institut-imam-malik >/dev/null 2>&1 || echec "activation de l'extension institut-imam-malik"
-wp theme activate imam-malik >/dev/null 2>&1 || echec "activation du thème imam-malik"
-tar -C "$ICI" -cf - nouveau-site.php exemples | docker run --rm -i "${APP[@]}" "$IMAGE_REF" \
-  sh -c 'tar -xf - -C /tmp && wp eval-file /tmp/nouveau-site.php' || echec "nouveau site (détail ci-dessus)"
+etape "Nouveau site : la bascule, comme dans docs/deploiement.md"
+basculer() { docker run --rm -i "${APP[@]}" "$IMAGE_REF" wp eval-file /var/www/app/tools/basculer.php "$@" 2>&1; }
+if SORTIE="$(basculer essai < "$RACINE/tools/mise-en-ligne.exemple.json")" || [[ "$SORTIE" != *"9 point(s) à régler"* ]]; then
+  echec "un fichier de mise en ligne vide aurait dû être refusé : $SORTIE"
+fi
+ok "fichier de mise en ligne vide : refusé, 9 points à régler"
+if SORTIE="$(basculer retour < /dev/null)" || [[ "$SORTIE" != *"rien à défaire"* ]]; then
+  echec "retour sans bascule : $SORTIE"
+fi
+ok "retour sans bascule : refusé"
+
+# bascule.php laisse le nouveau site ouvert : nouveau-site.php l'éprouve ensuite.
+for essai in bascule nouveau-site; do
+  tar -C "$ICI" -cf - "$essai.php" exemples | docker run --rm -i "${APP[@]}" "$IMAGE_REF" \
+    sh -c "tar -xf - -C /tmp && wp eval-file /tmp/$essai.php" || echec "$essai.php (détail ci-dessus)"
+done
+
+CHEMINS="$(chemins)"
+grep -q '^/cours/' <<< "$CHEMINS" || echec "aucune fiche de cours parmi les pages que deploy.sh vérifiera : $CHEMINS"
+while IFS= read -r chemin; do
+  attendu "http://$DOMAIN$chemin" 200
+done <<< "$CHEMINS"
+attendu "http://$DOMAIN/tools/basculer.php" 404
 if docker logs "$P-fpm" 2>&1 | grep -E 'PHP (Fatal|Parse|Warning|Notice|Deprecated).*(themes/imam-malik|plugins/institut-imam-malik)'; then
   echec "erreurs PHP du nouveau site pendant le rendu (ci-dessus)"
 fi

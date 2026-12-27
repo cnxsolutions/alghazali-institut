@@ -48,7 +48,8 @@ Mesures du 27/12/2026, sur un écran de téléphone de 390 × 844 :
 | `REG-1` | Un seul écran de réglages, six champs | ❌ | L2 |
 | `SEO-1` | Titres, descriptions, plan du site, données structurées des cours | 🟡 à réduire | L3 |
 | `MIG-1` | Rediriger chaque ancienne adresse vers la nouvelle (301) | ❌ | L3 |
-| `MIG-2` | Retirer l'ancien thème, l'ancienne extension et leurs contenus | ❌ | L3 |
+| `MIG-2` | Ouvrir le nouveau site et pouvoir revenir à l'ancien (D9) | ❌ | L3 |
+| `MIG-3` | Retirer l'ancien thème, l'ancienne extension et leurs contenus | ❌ | L4 |
 
 Les six champs de `REG-1` : identifiant de l'institut dans Madrasapp, lien d'inscription, e-mail, téléphone, WhatsApp, adresse.
 
@@ -138,10 +139,11 @@ Ce que ce contrat ne dit pas, et ce qu'on fait :
 | L0 | l'accueil et une fiche de cours, en local, avec un fichier d'exemple au format de l'API | `UI-1` `UI-2` `COURS-1` `COURS-2` | validation de la maquette | M |
 | L1 | cocher un cours dans Madrasapp et le voir sur le site 10 minutes plus tard au plus | `API-1` à `API-3` | API en ligne | M |
 | L2 | lire la page de l'institut, joindre l'institut, partir s'inscrire | `PAGE-1` `PAGE-2` `REG-1` | textes et liens | S |
-| L3 | le nouveau site à l'adresse publique, les anciennes adresses qui redirigent | `SEO-1` `MIG-1` `MIG-2` | L1, L2, domaine | M |
+| L3 | ouvrir le nouveau site par une commande, suivre une ancienne adresse, revenir à l'ancien site | `SEO-1` `MIG-1` `MIG-2` | L1, L2 | M |
+| L4 | rien de visible : le dépôt et la base ne contiennent plus l'ancien site | `MIG-3` | nouveau site ouvert depuis quelques semaines | S |
 
-Un merge sur `main` met en ligne. Jusqu'à L3, l'ancien thème reste donc actif : les lots L0 à L2 se déploient sans rien changer pour
-le public.
+Un merge sur `main` met en ligne, mais les lots L0 à L3 ne changent rien pour le public : l'ancien site reste ouvert jusqu'à la
+commande de bascule (`docs/deploiement.md`, « Nouveau site »), lancée quand l'institut a fourni les éléments du § 5.
 
 Critères :
 
@@ -167,6 +169,7 @@ Si le délai serre, on coupe : données structurées, calligraphie, photos. On n
 | D6 | Trois articles du blog | passés en brouillon et redirigés vers l'accueil, donc récupérables | appliquée sauf objection |
 | D7 | Noms internes du serveur, de la base et de l'image Docker | inchangés : invisibles du public, et les renommer mettrait la production en risque | appliquée sauf objection |
 | D8 | Branche `feat/cours-madrasapp`, qui branche l'API dans l'ancienne extension | la fusionner après la PR n° 24 de Madrasapp : sans adresse réglée, elle ne change rien à l'affichage, et L1 reprend son client de l'API déjà testé. Ne pas relier les anciens « niveaux », que la refonte supprime | ✅ fusionnée et en ligne (27/12) |
+| D9 | Ouverture du nouveau site | par une commande, et non par le merge : elle refuse de s'exécuter tant qu'un fait légal, un réglage ou les cours manquent, et l'ancien site se remet de la même façon. L'ancien code reste donc jusqu'à L4 | appliquée sauf objection |
 
 ## 8. Risques
 
@@ -175,7 +178,7 @@ Si le délai serre, on coupe : données structurées, calligraphie, photos. On n
 | L'API change avant sa mise en ligne | un champ du § 4 manque ou change de nom | le contrat est vérifié à la lecture ; une réponse non conforme garde l'ancienne copie |
 | Les cours sont mal décrits dans Madrasapp | fiches vides, noms peu clairs | relire les cours avec l'institut avant L3 ; le site ne masque pas ce qui manque |
 | Les horaires disparaissent en cours d'année | un cours affiche « Horaires bientôt annoncés » alors qu'il a lieu | Madrasapp crée 36 semaines de séances par défaut ; les prolonger à chaque rentrée |
-| La bascule échoue en production | `/up` ou l'accueil ne répond plus 200 | sauvegarde de la base avant déploiement (en place) et retour à l'image précédente, essayé avant |
+| La bascule échoue en production | `/up` ou l'accueil ne répond plus 200 | `basculer.php retour`, essayé à chaque PR dans l'image (`tests/bascule.php`) ; sinon, la sauvegarde de la base |
 | Erreur dans un texte religieux | remarque de l'institut ou d'un élève | aucun texte religieux publié sans relecture de l'institut ; ni verset, ni hadith en décor |
 | La photo est retirée ou change de licence | la page d'origine ne répond plus | garder dans le dépôt une copie de la page de licence, datée ; sinon, remplacer par une photo de l'institut |
 | Plus de 20 cours, l'accueil s'allonge | l'accueil dépasse 6 écrans | donner alors sa propre page à la liste ; inutile aujourd'hui |

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	public function boot(): void {
-		foreach ( array( new CoursePages(), new Madrasapp(), new SettingsPage() ) as $module ) {
+		foreach ( array( new CoursePages(), new Madrasapp(), new SettingsPage(), new Sitemap(), new OldAddresses() ) as $module ) {
 			$module->register();
 		}
 	}

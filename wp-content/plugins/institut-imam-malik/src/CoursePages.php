@@ -20,6 +20,7 @@ final class CoursePages implements Hookable {
 		add_filter( 'query_vars', array( $this, 'add_query_var' ) );
 		add_action( 'parse_query', array( $this, 'leave_home' ) );
 		add_filter( 'posts_pre_query', array( $this, 'skip_posts' ), 10, 2 );
+		add_filter( 'pre_handle_404', array( $this, 'skip_404' ) );
 		// Avant redirect_canonical (10), qui ne connaît pas ces adresses.
 		add_action( 'template_redirect', array( $this, 'redirect_or_404' ), 5 );
 		add_filter( 'template_include', array( $this, 'template' ) );
@@ -70,6 +71,13 @@ final class CoursePages implements Hookable {
 		return $query->is_main_query() && '' !== (string) $query->get( self::QUERY_VAR ) ? array() : $posts;
 	}
 
+	/**
+	 * Sans article, WordPress conclurait à une page introuvable : redirect_or_404() en décide.
+	 */
+	public function skip_404( bool $handled ): bool {
+		return $handled || self::is_course_query();
+	}
+
 	public function redirect_or_404(): void {
 		if ( ! self::is_course_query() ) {
 			return;
@@ -84,7 +92,6 @@ final class CoursePages implements Hookable {
 			return;
 		}
 
-		status_header( 200 );
 		$url = self::url( $course );
 		if ( self::path( $url ) !== self::path( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) ) ) {
 			wp_safe_redirect( $url, 301 );
@@ -106,7 +113,7 @@ final class CoursePages implements Hookable {
 		return null === $course ? $parts : array( 'title' => $course->name ) + $parts;
 	}
 
-	private static function is_course_query(): bool {
+	public static function is_course_query(): bool {
 		return '' !== (string) get_query_var( self::QUERY_VAR );
 	}
 

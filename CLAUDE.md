@@ -9,12 +9,14 @@ Apparence : `docs/design.md`. Où on en est : `docs/suivi.md`. Mise en ligne : `
 - Vérifier avant de pousser, comme la CI : `composer test && composer style`
 - Voir le nouveau site en local, avec des cours d'exemple : `php tools/apercu-local.php al-ghazzali-institut.test`
   (`--ancien` pour revenir en arrière), puis `php tests/nouveau-site.php al-ghazzali-institut.test`
+- Tester la bascule et le retour, sur l'ancien site : `php tests/bascule.php al-ghazzali-institut.test`
 
 ## Où est quoi
 
 - `wp-content/plugins/institut-imam-malik` : cours, réglages. `src/Domain` ne connaît pas WordPress et porte toutes les règles.
 - `wp-content/themes/imam-malik` : affichage seul, une feuille de style, aucun JavaScript.
-- `al-ghazzali` et `al-ghazzali-institut` : l'ancien site, en ligne jusqu'au lot L3. Ne plus y ajouter de fonction.
+- `al-ghazzali` et `al-ghazzali-institut` : l'ancien site, en ligne jusqu'à la bascule. Ne plus y ajouter de fonction.
+- `tools/Bascule.php` : ouvre le nouveau site et remet l'ancien, sur le poste comme en production (`docs/deploiement.md`).
 
 ## Invariants
 

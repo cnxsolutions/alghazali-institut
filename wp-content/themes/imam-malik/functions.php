@@ -10,7 +10,9 @@ use ImamMalik\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( Courses::class ) ) {
+if ( class_exists( Courses::class ) ) {
+	require_once __DIR__ . '/inc/head.php';
+} else {
 	// Sans l'extension, une page de maintenance (503) vaut mieux qu'une erreur.
 	add_action( 'template_redirect', 'imam_malik_maintenance' );
 }
