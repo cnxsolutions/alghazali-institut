@@ -68,7 +68,7 @@ get_header();
 			<?php if ( null !== $imam_malik_institute ) : ?>
 				<section class="block" id="institut">
 					<h2><?php esc_html_e( 'L’institut', 'imam-malik' ); ?></h2>
-					<p><?php echo wp_kses_post( $imam_malik_institute->post_excerpt ); ?></p>
+					<p><?php echo esc_html( $imam_malik_institute->post_excerpt ); ?></p>
 					<p><a href="<?php echo esc_url( get_permalink( $imam_malik_institute ) ); ?>"><?php esc_html_e( 'Notre façon d’enseigner', 'imam-malik' ); ?></a></p>
 				</section>
 			<?php endif; ?>

@@ -45,9 +45,6 @@ switch_theme( 'imam-malik' );
 update_option( 'blogname', 'Institut Imam Malik' );
 update_option( 'permalink_structure', '/%postname%/' );
 
-$iim_example = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/tests/exemples/cours.json' ), true );
-ImamMalik\Core\Courses::store( $iim_example['data'] );
-
 // Numéros réservés à la fiction par l'Arcep, et domaine réservé aux exemples.
 update_option(
 	ImamMalik\Core\Settings::OPTION,
@@ -59,6 +56,31 @@ update_option(
 		'email'            => 'contact@example.org',
 	)
 );
+
+// Après les réglages : changer d'institut efface les cours du précédent.
+$iim_example = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/tests/exemples/cours.json' ), true );
+ImamMalik\Core\Courses::store( $iim_example['data'] );
+
+// Textes de départ, avec des mentions légales d'exemple. Une page déjà présente n'est pas touchée.
+require __DIR__ . '/pages-institut.php';
+$iim_legal = array_map( static fn( string $fact ): string => "Exemple ({$fact})", IIM_LEGAL_FACTS );
+foreach ( iim_pages( $iim_legal, 'contact@example.org' ) as $iim_slug => $iim_page ) {
+	if ( null === get_page_by_path( $iim_slug ) ) {
+		$iim_page_id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_name'    => $iim_slug,
+				'post_title'   => $iim_page['title'],
+				'post_excerpt' => $iim_page['excerpt'],
+				'post_content' => $iim_page['content'],
+			)
+		);
+		if ( 'politique-de-confidentialite' === $iim_slug ) {
+			update_option( 'wp_page_for_privacy_policy', $iim_page_id );
+		}
+	}
+}
 
 // Reconstruites au prochain affichage, une fois la nouvelle extension chargée.
 delete_option( 'rewrite_rules' );

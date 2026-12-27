@@ -82,6 +82,8 @@ foreach ( array( 'Lundi, 19 h 30 à 21 h (Hommes)', '6 places', 'Complet', 'Hora
 	$iim_check( "accueil : « $iim_text »", str_contains( $iim_home['body'], $iim_text ) );
 }
 
+$iim_check( 'accueil : aucun cookie, comme le dit la page « Confidentialité »', array() === wp_remote_retrieve_cookies( wp_remote_get( home_url( '/' ) ) ) );
+
 $iim_sheet = $iim_get( '/cours/lire-et-ecrire-larabe-14/' );
 $iim_check( 'fiche : 200', 200 === $iim_sheet['code'] );
 $iim_check( 'fiche : titre de la page', str_contains( $iim_sheet['body'], '<title>Lire et écrire l’arabe' ) );
@@ -110,6 +112,54 @@ $iim_check( 'copie de plus de 24 h : les cours restent, sans les places', str_co
 
 $iim_store( array() );
 $iim_check( 'aucun cours : la phrase prévue', str_contains( $iim_get( '/' )['body'], 'Les inscriptions ne sont pas encore ouvertes' ) );
+
+// Réglages : ce que l'écran accepte, et ce qu'un champ vide retire.
+require_once ABSPATH . 'wp-admin/includes/template.php';
+$iim_clean = static fn( array $input ): array => ( new ImamMalik\Core\SettingsPage() )->sanitize( $input );
+$iim_valid = array(
+	'organisation'     => 'institut-imam-malik',
+	'registration_url' => 'https://example.org/inscription',
+	'email'            => 'contact@example.org',
+	'phone'            => '01 99 00 12 34',
+	'whatsapp'         => '+33639981234',
+	'address'          => "1, rue de l’Exemple\n75000 Paris",
+);
+$iim_check(
+	'réglages : adresse Madrasapp collée en entier et WhatsApp français compris',
+	$iim_valid === $iim_clean(
+		array(
+			'organisation' => 'https://app.madrasapp.com/api/public/v1/organisations/institut-imam-malik/courses',
+			'whatsapp'     => '06 39 98 12 34',
+		) + $iim_valid
+	)
+);
+$iim_wrong = array(
+	'organisation'     => 'Institut Imam Malik',
+	'registration_url' => 'javascript:alert(1)',
+	'email'            => 'contact@',
+	'phone'            => 'bientôt',
+	'whatsapp'         => '639981234',
+);
+update_option( 'iim_settings', array() );
+$iim_check( 'réglages : cinq valeurs fausses refusées', '' === implode( '', $iim_clean( $iim_wrong ) ) );
+// L'identifiant reste vide : la lecture dans Madrasapp est essayée plus bas.
+update_option( 'iim_settings', array( 'organisation' => '' ) + $iim_valid );
+$iim_check( 'réglages : une valeur refusée laisse l’ancienne', 'contact@example.org' === $iim_clean( array( 'email' => 'contact@' ) + $iim_valid )['email'] );
+$iim_store( $iim_rows );
+$iim_full = $iim_get( '/' )['body'];
+$iim_check( 'contact et inscription : tout s’affiche', str_contains( $iim_full, 'tel:0199001234' ) && str_contains( $iim_full, 'https://wa.me/33639981234' ) && str_contains( $iim_full, 'rue de l’Exemple<br />' ) && 2 === substr_count( $iim_full, 'https://example.org/inscription' ) );
+update_option( 'iim_settings', array( 'phone' => '01 99 00 12 34' ) );
+$iim_phone_only = $iim_get( '/' )['body'];
+$iim_check( 'réglages vides : leurs lignes disparaissent, le téléphone reste', str_contains( $iim_phone_only, 'tel:0199001234' ) && ! str_contains( $iim_phone_only, 'wa.me' ) && ! str_contains( $iim_phone_only, 'mailto:' ) && ! str_contains( $iim_phone_only, 'S’inscrire' ) );
+update_option( 'iim_settings', array() );
+$iim_check( 'aucun moyen de contact : ni section, ni lien d’en-tête', ! str_contains( $iim_get( '/' )['body'], '#contact' ) );
+
+// Pages de texte : complètes dès que les faits légaux sont connus.
+$iim_tools = is_dir( ABSPATH . 'tools' ) ? ABSPATH . 'tools' : dirname( ABSPATH ) . '/tools';
+require_once $iim_tools . '/pages-institut.php';
+$iim_text = implode( '', array_column( iim_pages( IIM_LEGAL_FACTS, 'contact@example.org' ), 'content' ) );
+$iim_check( 'pages légales : aucun crochet, chaque fait présent', ! str_contains( $iim_text, '[' ) && array() === array_filter( IIM_LEGAL_FACTS, static fn( string $fact ): bool => ! str_contains( $iim_text, esc_html( $fact ) ) ) );
+$iim_check( 'page de texte : 200, un seul H1', 200 === $iim_get( '/mentions-legales/' )['code'] && 1 === substr_count( $iim_get( '/mentions-legales/' )['body'], '<h1' ) );
 
 // Lecture dans Madrasapp : $iim_answers donne la réponse de chaque page.
 $iim_calls   = array();

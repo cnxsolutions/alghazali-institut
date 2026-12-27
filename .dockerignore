@@ -24,6 +24,7 @@ wp-content/mu-plugins/*
 !tools/seed.php
 !tools/seed-blocks.php
 !tools/seed-content.php
+!tools/pages-institut.php
 
 # Deuxième garde, à l'intérieur des chemins autorisés.
 **/.env
