@@ -174,6 +174,8 @@ hote '
   test -f /h/public/wp-admin/index.php
   test -f /h/public/wp-content/themes/al-ghazzali/style.css
   test -f /h/public/wp-content/plugins/al-ghazzali-institut/al-ghazzali-institut.php
+  test -f /h/public/wp-content/themes/imam-malik/style.css
+  test -f /h/public/wp-content/plugins/institut-imam-malik/institut-imam-malik.php
   test -f /h/public/wp-content/mu-plugins/alghazali-sante.php
   test -f /h/public/wp-content/mu-plugins/alghazali-smtp.php
   test ! -e /h/public/wp-config.php
@@ -397,6 +399,19 @@ docker stop -t 20 "$P-cron" >/dev/null
 (( SECONDS - DEBUT < 5 )) || echec "le service cron met $((SECONDS - DEBUT)) s à s'arrêter (SIGTERM ignoré)"
 ok "service cron : une passe sans erreur, arrêt immédiat sur SIGTERM"
 
+# En dernier : cette étape change de thème et d'extension sur la base de test.
+etape "Nouveau site : dans l'image, pas encore en service"
+wp plugin deactivate al-ghazzali-institut >/dev/null 2>&1
+wp plugin activate institut-imam-malik >/dev/null 2>&1 || echec "activation de l'extension institut-imam-malik"
+wp theme activate imam-malik >/dev/null 2>&1 || echec "activation du thème imam-malik"
+tar -C "$ICI" -cf - nouveau-site.php exemples | docker run --rm -i "${APP[@]}" "$IMAGE_REF" \
+  sh -c 'tar -xf - -C /tmp && wp eval-file /tmp/nouveau-site.php' || echec "nouveau site (détail ci-dessus)"
+if docker logs "$P-fpm" 2>&1 | grep -E 'PHP (Fatal|Parse|Warning|Notice|Deprecated).*(themes/imam-malik|plugins/institut-imam-malik)'; then
+  echec "erreurs PHP du nouveau site pendant le rendu (ci-dessus)"
+fi
+ok "aucune erreur PHP du nouveau site dans les journaux de php-fpm"
+
+# ─────────────────────────────────────────────────────────────────────────────
 etape "Noyau"
 wp core verify-checksums 2>/dev/null | tail -1
 

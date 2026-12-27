@@ -41,7 +41,7 @@ jobs:
   # ---------------------------------------------------------------------------
   # SYNTAXE ET STYLE
   #
-  #   BLOQUANT   php -l sur tout le PHP versionné ; ShellCheck sur les
+  #   BLOQUANT   php -l sur tout le PHP versionné ; PHPUnit ; ShellCheck sur les
   #              scripts ; actionlint sur les workflows. Le dépôt est à zéro
   #              erreur partout, on peut l'exiger sans dette à rembourser.
   #
@@ -77,6 +77,12 @@ jobs:
           done < <(git ls-files -z -- '*.php')
           echo "$(git ls-files -- '*.php' | wc -l) fichiers PHP, $erreurs en erreur"
           [[ "$erreurs" == 0 ]]
+
+      # Règles d'affichage du nouveau site, sans WordPress (tests/unit).
+      - name: PHPUnit (bloquant)
+        run: |
+          composer install --no-interaction --no-progress --quiet
+          vendor/bin/phpunit
 
       # Préinstallé sur les runners Ubuntu.
       - name: ShellCheck (bloquant)

@@ -1,9 +1,14 @@
-# Liste blanche : seuls le thème, l'extension de l'institut, les outils et la chaîne de déploiement sont versionnés.
+# Liste blanche : seuls les thèmes, les extensions de l'institut, les outils et la chaîne de déploiement sont versionnés.
 # WordPress core, wp-config.php (secrets), uploads, autres extensions et .htaccess restent hors dépôt.
 /*
 !/.gitignore
 !/.gitattributes
 !/tools/
+!/CLAUDE.md
+!/composer.json
+!/composer.lock
+!/phpunit.xml.dist
+!/phpcs.xml.dist
 
 # La chaîne de déploiement : l'image (Dockerfile, docker/, dont le wp-config.php
 # de production, sans secret), le serveur (deploy/), la CI (.github/), le test
@@ -22,9 +27,11 @@
 !/wp-content/themes/
 /wp-content/themes/*
 !/wp-content/themes/al-ghazzali/
+!/wp-content/themes/imam-malik/
 !/wp-content/plugins/
 /wp-content/plugins/*
 !/wp-content/plugins/al-ghazzali-institut/
+!/wp-content/plugins/institut-imam-malik/
 !/wp-content/mu-plugins/
 /wp-content/mu-plugins/*
 !/wp-content/mu-plugins/alghazali-sante.php

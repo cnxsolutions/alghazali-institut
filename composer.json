@@ -1,0 +1,18 @@
+{
+	"name": "cnx/institut-imam-malik",
+	"description": "Outils de test du site de l'Institut Imam Malik. Rien d'ici ne part dans l'image.",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"phpunit/phpunit": "^12.0",
+		"wp-coding-standards/wpcs": "^3.0"
+	},
+	"config": {
+		"platform": { "php": "8.3.0" },
+		"sort-packages": true,
+		"allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true }
+	},
+	"scripts": {
+		"test": "phpunit",
+		"style": "phpcs -s"
+	}
+}
