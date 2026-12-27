@@ -57,10 +57,10 @@ $ag_modes       = Fields::modes();
 				<?php foreach ( $ag_slots as $ag_slot ) : ?>
 					<?php
 					$ag_teacher = Schedule::teacher_name( $ag_slot['teacher'] );
-					$ag_public  = $ag_publics[ $ag_slot['public'] ] ?? '';
+					$ag_public  = $ag_publics[ $ag_slot['public'] ] ?? $ag_slot['group'];
 					$ag_mode    = $ag_modes[ $ag_slot['mode'] ] ?? '';
 					?>
-					<li class="slot slot--<?php echo esc_attr( '' !== $ag_public ? $ag_slot['public'] : 'mixte' ); ?>" data-tags="<?php echo esc_attr( ag_slot_tags( $ag_slot ) ); ?>">
+					<li class="slot slot--<?php echo esc_attr( '' !== $ag_slot['public'] ? $ag_slot['public'] : 'mixte' ); ?>" data-tags="<?php echo esc_attr( ag_slot_tags( $ag_slot ) ); ?>">
 						<time class="slot__time"><?php echo esc_html( $ag_slot['start'] . ' – ' . $ag_slot['end'] ); ?></time>
 						<?php if ( $ag_show_course ) : ?>
 							<a class="slot__title" href="<?php echo esc_url( get_permalink( $ag_slot['course'] ) ); ?>"><?php echo esc_html( get_the_title( $ag_slot['course'] ) ); ?></a>

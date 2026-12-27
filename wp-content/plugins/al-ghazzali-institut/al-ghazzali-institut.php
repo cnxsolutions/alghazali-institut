@@ -22,4 +22,4 @@ require_once __DIR__ . '/src/autoload.php';
 ( new AlGhazzali\Core\Plugin() )->boot();
 
 register_activation_hook( __FILE__, array( AlGhazzali\Core\Plugin::class, 'activate' ) );
-register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
+register_deactivation_hook( __FILE__, array( AlGhazzali\Core\Plugin::class, 'deactivate' ) );

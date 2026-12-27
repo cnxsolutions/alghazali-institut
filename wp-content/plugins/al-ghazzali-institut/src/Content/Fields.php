@@ -9,6 +9,7 @@ namespace AlGhazzali\Core\Content;
 
 use AlGhazzali\Core\Admin\Field;
 use AlGhazzali\Core\Admin\Repeater;
+use AlGhazzali\Core\Madrasapp\Catalogue;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -84,6 +85,18 @@ final class Fields {
 	}
 
 	/**
+	 * Classe d'un groupe Madrasapp, lue dans son nom (« Femmes », « Groupe Sœurs »…), ou chaîne vide.
+	 */
+	public static function public_of_group( string $group ): string {
+		$slug = sanitize_title( $group );
+		return match ( true ) {
+			1 === preg_match( '/femme|soeur/', $slug ) => 'femmes',
+			1 === preg_match( '/homme|frere/', $slug ) => 'hommes',
+			default => '',
+		};
+	}
+
+	/**
 	 * @return array<string, string>
 	 */
 	public static function event_modes(): array {
@@ -112,6 +125,11 @@ final class Fields {
 	 * @return array<Field|Repeater>
 	 */
 	public static function course_levels(): array {
+		// Proposé seulement quand Madrasapp est reliée (menu Formations › Madrasapp).
+		$connected = Catalogue::is_connected()
+			? array( new Field( 'course', __( 'Cours Madrasapp (horaires et places de ce niveau)', 'al-ghazzali-institut' ), 'select', static fn(): array => Catalogue::choices() ) )
+			: array();
+
 		return array(
 			new Field( self::LEVELS_INTRO, __( 'Introduction du parcours', 'al-ghazzali-institut' ), 'textarea', null, __( 'Une ou deux phrases affichées au-dessus des niveaux.', 'al-ghazzali-institut' ) ),
 			new Repeater(
@@ -119,6 +137,7 @@ final class Fields {
 				__( 'Niveaux', 'al-ghazzali-institut' ),
 				array(
 					new Field( 'name', __( 'Nom du niveau', 'al-ghazzali-institut' ), 'text', null, __( 'Ex. : Niveau 1', 'al-ghazzali-institut' ) ),
+					...$connected,
 					new Field( 'subtitle', __( 'Sous-titre', 'al-ghazzali-institut' ), 'text', null, __( 'Ex. : Lire et écrire', 'al-ghazzali-institut' ) ),
 					new Field( 'note', __( 'Mention', 'al-ghazzali-institut' ), 'text', null, __( 'Ex. : Ouverture en septembre 2027. Vide : aucune mention.', 'al-ghazzali-institut' ) ),
 					new Field( 'description', __( 'Présentation du niveau', 'al-ghazzali-institut' ), 'textarea' ),
