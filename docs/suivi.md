@@ -16,7 +16,7 @@ Mis à jour le 27/12/2026.
 
 ## Mesures de L0 (six cours d'exemple, 375 × 812)
 
-Accueil 3,9 écrans, fiche 1,4. Aucun débordement de 320 à 1920 px. Aucun fichier JavaScript. Contraste le plus faible : 5,84:1.
+Accueil 3,9 écrans, fiche 1,5. Aucun débordement de 320 à 1920 px. Aucun fichier JavaScript. Contraste le plus faible : 5,84:1.
 
 ## Vérification de L1 (27/12/2026)
 
