@@ -5,7 +5,7 @@
  * Dans l'image : wp eval-file tests/nouveau-site.php, lancé par tests/fumee.sh.
  * Sur le poste : php tests/nouveau-site.php <hôte>, après tools/apercu-local.php.
  *
- * Les cours d'exemple remplacent la copie locale ; elle est remise en place à la fin.
+ * Madrasapp n'est pas appelée : ses réponses sont simulées. Les cours et les réglages sont remis en place à la fin.
  *
  * @package ImamMalik\Tests
  */
@@ -53,7 +53,10 @@ $iim_store    = static fn( array $rows, int $age = 0 ): bool => update_option(
 	false
 );
 
-$iim_previous = get_option( 'iim_courses' );
+$iim_previous = array(
+	'iim_settings' => get_option( 'iim_settings' ),
+	'iim_courses'  => get_option( 'iim_courses' ),
+);
 $iim_rows     = json_decode( (string) file_get_contents( __DIR__ . '/exemples/cours.json' ), true )['data']; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichier local.
 $iim_hostile  = array(
 	'id'          => 99,
@@ -108,7 +111,96 @@ $iim_check( 'copie de plus de 24 h : les cours restent, sans les places', str_co
 $iim_store( array() );
 $iim_check( 'aucun cours : la phrase prévue', str_contains( $iim_get( '/' )['body'], 'Les inscriptions ne sont pas encore ouvertes' ) );
 
-false === $iim_previous ? delete_option( 'iim_courses' ) : update_option( 'iim_courses', $iim_previous, false );
+// Lecture dans Madrasapp : $iim_answers donne la réponse de chaque page.
+$iim_calls   = array();
+$iim_answers = array();
+add_filter(
+	'pre_http_request',
+	static function ( mixed $response, array $options, string $url ) use ( &$iim_calls, &$iim_answers ): mixed {
+		if ( ! str_starts_with( $url, 'https://app.madrasapp.com/' ) ) {
+			return $response;
+		}
+		$iim_calls[] = $url;
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		return $iim_answers[ (int) $query['page'] ];
+	},
+	10,
+	3
+);
+$iim_answer = static fn( int $code, mixed $body ): array => array(
+	'headers'  => array(),
+	'cookies'  => array(),
+	'response' => array(
+		'code'    => $code,
+		'message' => '',
+	),
+	'body'     => is_string( $body ) ? $body : wp_json_encode( $body ),
+);
+$iim_page   = static fn( array $rows, int $last_page = 1 ): array => $iim_answer(
+	200,
+	array(
+		'data' => $rows,
+		'meta' => array( 'last_page' => $last_page ),
+	)
+);
+$iim_names  = static fn(): array => array_merge( ...array_values( array_map( static fn( array $courses ): array => array_column( $courses, 'name' ), ImamMalik\Core\Courses::catalogue()->by_subject() ) ), ...array( array() ) );
+$iim_read   = static fn() => ( new ImamMalik\Core\Madrasapp() )->refresh();
+$iim_link   = static fn( string $organisation ): bool => update_option( 'iim_settings', array( 'organisation' => $organisation ) );
+
+$iim_link( '' );
+$iim_check( 'sans identifiant : Madrasapp n’est pas appelée, et /up le dit', array() === $iim_calls && str_contains( $iim_get( '/up' )['body'], '"cours":"non_relies"' ) );
+
+$iim_answers = array(
+	1 => $iim_page( array_slice( $iim_rows, 0, 4 ), 2 ),
+	2 => $iim_page( array_slice( $iim_rows, 4 ), 2 ),
+);
+$iim_link( 'institut-test' );
+$iim_check(
+	'identifiant réglé : les deux pages sont lues tout de suite',
+	array( 'https://app.madrasapp.com/api/public/v1/organisations/institut-test/courses?page=1', 'https://app.madrasapp.com/api/public/v1/organisations/institut-test/courses?page=2' ) === $iim_calls
+		&& 6 === count( $iim_names() )
+);
+$iim_check( 'les cours lus sont sur l’accueil', str_contains( $iim_get( '/' )['body'], 'Mémorisation' ) );
+$iim_check( 'la lecture est planifiée toutes les 5 minutes', 'iim_five_minutes' === wp_get_schedule( 'iim_refresh_courses' ) );
+$iim_check( '/up : cours à jour', str_contains( $iim_get( '/up' )['body'], '"cours":"a_jour"' ) );
+
+$iim_answers = array( 1 => $iim_page( array_slice( $iim_rows, 0, 1 ) ) );
+$iim_read();
+$iim_check( 'cours décochés dans Madrasapp : ils disparaissent', array( $iim_rows[0]['name'] ) === $iim_names() );
+
+foreach (
+	array(
+		'Madrasapp injoignable'      => new WP_Error( 'http_request_failed', 'cURL error 28' ),
+		'erreur 500'                 => $iim_answer( 500, 'Server Error' ),
+		'maintenance en HTML'        => $iim_answer( 200, '<html>Maintenance</html>' ),
+		'format changé'              => $iim_page( array( array( 'identifiant' => 1 ) ) ),
+		'identifiant devenu inconnu' => $iim_answer( 404, array( 'message' => 'Not Found' ) ),
+	) as $iim_case => $iim_failure
+) {
+	$iim_answers = array( 1 => $iim_failure );
+	$iim_read();
+	$iim_check( "$iim_case : les cours restent, l’erreur est notée", array( $iim_rows[0]['name'] ) === $iim_names() && '' !== ImamMalik\Core\Courses::error() );
+}
+$iim_answers = array(
+	1 => $iim_page( $iim_rows, 2 ),
+	2 => $iim_answer( 500, '' ),
+);
+$iim_read();
+$iim_check( 'deuxième page en panne : rien n’est remplacé à moitié', array( $iim_rows[0]['name'] ) === $iim_names() );
+
+$iim_store( $iim_rows, DAY_IN_SECONDS + 60 );
+$iim_health = $iim_get( '/up' );
+$iim_check( '/up : copie de plus de 24 h signalée, sans faire échouer le site', 200 === $iim_health['code'] && str_contains( $iim_health['body'], '"cours":"perimes"' ) );
+
+$iim_answers = array( 1 => $iim_page( array() ) );
+$iim_link( 'autre-institut' );
+$iim_check( 'autre institut : les cours du précédent disparaissent', array() === $iim_names() );
+$iim_link( '' );
+$iim_check( 'identifiant retiré : plus de lecture planifiée', false === wp_next_scheduled( 'iim_refresh_courses' ) );
+
+foreach ( $iim_previous as $iim_option => $iim_value ) {
+	false === $iim_value ? delete_option( $iim_option ) : update_option( $iim_option, $iim_value );
+}
 
 if ( 0 !== $iim_failures ) {
 	echo "$iim_failures vérification(s) en échec\n";

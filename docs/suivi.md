@@ -2,17 +2,23 @@
 
 Mis à jour le 27/12/2026.
 
-**En cours** : L0, branche `feat/L0-accueil-fiche`.
-**Prochaine action** : L1, lire les cours dans Madrasapp.
+**En cours** : L1, branche `feat/L1-cours-madrasapp`.
+**Prochaine action** : L2, réglages et pages de texte.
 **Bloqué par** : rien pour le code. Voir le § 5 du cadrage pour ce que l'institut doit fournir avant L3.
 
 | Lot | État | Vérifié par |
 | --- | --- | --- |
-| L0 | en relecture | `composer test`, `tests/nouveau-site.php` |
-| L1 | à faire | |
+| L0 | PR n° 4, CI verte | `composer test`, `tests/nouveau-site.php` |
+| L1 | en relecture | `tests/nouveau-site.php`, partie « Lecture dans Madrasapp » |
 | L2 | à faire | |
 | L3 | à faire | |
 
 ## Mesures de L0 (six cours d'exemple, 375 × 812)
 
 Accueil 3,9 écrans, fiche 1,4. Aucun débordement de 320 à 1920 px. Aucun fichier JavaScript. Contraste le plus faible : 5,84:1.
+
+## Vérification de L1 (27/12/2026)
+
+Trois réponses produites par le code de Madrasapp en production, données au site : deux cours cochés apparaissent avec leurs
+groupes, leurs places et leur matière ; après deux inscriptions, « Complet » ; un cours décoché disparaît. Reste à faire avec le vrai
+institut, une fois son identifiant connu.

@@ -61,6 +61,8 @@ function ag_sante_repondre() {
 			'medias'   => $ecriture,
 			'version'  => getenv( 'APP_VERSION' ) ? getenv( 'APP_VERSION' ) : null,
 		)
+		// Informations sans effet sur le statut, par exemple l'âge des cours lus dans Madrasapp.
+		+ (array) apply_filters( 'alghazali_sante', array() )
 	);
 	exit;
 }

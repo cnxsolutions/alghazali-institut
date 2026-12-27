@@ -18,7 +18,8 @@ Apparence : `docs/design.md`. Où on en est : `docs/suivi.md`. Mise en ligne : `
 
 ## Invariants
 
-- Une page n'interroge jamais Madrasapp : elle lit la copie locale (`Courses`).
+- Une page n'interroge jamais Madrasapp : elle lit la copie locale (`Courses`), que `Madrasapp` remplit toutes les 5 minutes.
+- La copie n'est remplacée que par une réponse complète et lisible.
 - Tout texte reçu est échappé à l'affichage (`tests/nouveau-site.php`, « balises reçues »).
 - Un prix absent ne s'affiche pas : il ne veut pas dire « gratuit » (`tests/unit/CourseTest.php`).
 - Aucune matière n'est écrite dans le code (`tests/unit/CatalogueTest.php`).

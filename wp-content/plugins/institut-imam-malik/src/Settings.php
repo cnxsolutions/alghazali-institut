@@ -1,6 +1,6 @@
 <?php
 /**
- * Ce que l'institut règle lui-même : le lien d'inscription et ses coordonnées.
+ * Ce que l'institut règle lui-même : son identifiant dans Madrasapp, le lien d'inscription et ses coordonnées.
  *
  * Un réglage vide retire la ligne correspondante du site.
  *
@@ -14,6 +14,13 @@ defined( 'ABSPATH' ) || exit;
 final class Settings {
 
 	public const OPTION = 'iim_settings';
+
+	/**
+	 * Identifiant de l'institut dans Madrasapp, celui de son adresse publique.
+	 */
+	public static function organisation(): string {
+		return self::get( 'organisation' );
+	}
 
 	public static function registration_url(): string {
 		return self::get( 'registration_url' );
