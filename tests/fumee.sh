@@ -20,7 +20,8 @@
 #     installation » : WordPress en ligne de commande, le contenu de départ ;
 #   - fpm et cron sous l'uid 9007, en lecture seule, sans capacité ;
 #   - nginx avec deploy/nginx-alghazali-site.conf lui-même, devant fpm ;
-#   - chaque contenu publié rendu par nginx (tests/fumee-pages.php).
+#   - chaque contenu publié rendu par nginx (tests/fumee-pages.php) ;
+#   - la liaison avec Madrasapp, réponse simulée (tests/madrasapp.php).
 # Il ne dépend d'aucun fichier hors du dépôt.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
@@ -351,6 +352,10 @@ etape "Chaque contenu publié, rendu par nginx"
 docker run --rm -i "${APP[@]}" "$IMAGE_REF" sh -c 'cat > /tmp/pages.php && wp eval-file /tmp/pages.php' \
   < "$ICI/fumee-pages.php" || echec "rendu des contenus publiés (détail ci-dessus)"
 ok "chaque contenu : 200, canonique, un seul H1, JSON-LD lisible, aucune erreur PHP, app.js versionné"
+
+docker run --rm -i "${APP[@]}" "$IMAGE_REF" sh -c 'cat > /tmp/madrasapp.php && wp eval-file /tmp/madrasapp.php' \
+  < "$ICI/madrasapp.php" || echec "liaison avec Madrasapp (détail ci-dessus)"
+ok "liaison Madrasapp : horaires, places et prix, copie gardée en cas de panne"
 
 if docker logs "$P-fpm" 2>&1 | grep -E 'PHP (Fatal|Parse|Warning|Notice|Deprecated).*(themes/al-ghazzali|plugins/al-ghazzali-institut|mu-plugins/alghazali)'; then
   echec "erreurs PHP du thème ou de l'extension pendant le rendu (ci-dessus)"

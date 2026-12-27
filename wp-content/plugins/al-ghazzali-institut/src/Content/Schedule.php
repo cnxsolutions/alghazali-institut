@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Un créneau validé :
- * array{day: int, start: string, end: string, level: string, public: string, teacher: int, mode: string, course: \WP_Post}
+ * array{day: int, start: string, end: string, level: string, public: string, teacher: int, mode: string, group: string, course: \WP_Post}
  */
 final class Schedule {
 
@@ -88,9 +88,15 @@ final class Schedule {
 					'menu_order' => 'ASC',
 					'title'      => 'ASC',
 				),
+				// Les créneaux d'une formation sont saisis ici, ou viennent des cours Madrasapp de ses niveaux.
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					'relation' => 'OR',
 					array(
 						'key'     => Fields::SLOTS,
+						'compare' => 'EXISTS',
+					),
+					array(
+						'key'     => Fields::LEVELS,
 						'compare' => 'EXISTS',
 					),
 				),
@@ -129,6 +135,7 @@ final class Schedule {
 					'public'  => $row['public'],
 					'teacher' => $teacher,
 					'mode'    => $row['mode'],
+					'group'   => $row['group'],
 					'course'  => $course,
 				);
 			}

@@ -9,6 +9,8 @@
 
 namespace AlGhazzali\Core\Content;
 
+use AlGhazzali\Core\Madrasapp\Catalogue;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Course {
@@ -39,20 +41,21 @@ final class Course {
 	 */
 	public static function levels( int $post_id ): array {
 		$levels = array();
-		foreach ( self::rows( $post_id, Fields::LEVELS, array( 'name', 'subtitle', 'note', 'description', 'objectives', 'programme', 'method', 'material', 'price', 'price_note' ) ) as $row ) {
+		foreach ( self::rows( $post_id, Fields::LEVELS, array( 'name', 'course', 'subtitle', 'note', 'description', 'objectives', 'programme', 'method', 'material', 'price', 'price_note' ) ) as $row ) {
 			if ( '' === $row['name'] ) {
 				continue;
 			}
+			$course   = Catalogue::is_connected() ? Catalogue::find( (int) $row['course'] ) : null;
 			$levels[] = array(
 				'name'        => $row['name'],
 				'subtitle'    => $row['subtitle'],
-				'note'        => $row['note'],
+				'note'        => implode( ' · ', array_filter( array( $row['note'], null !== $course ? Catalogue::seats_label( $course ) : '' ) ) ),
 				'description' => $row['description'],
 				'objectives'  => self::lines( $row['objectives'] ),
 				'programme'   => self::lines( $row['programme'] ),
 				'method'      => $row['method'],
 				'material'    => $row['material'],
-				'price'       => $row['price'],
+				'price'       => '' === $row['price'] && null !== $course ? Catalogue::price_label( $course ) : $row['price'],
 				'price_note'  => $row['price_note'],
 			);
 		}
@@ -103,12 +106,41 @@ final class Course {
 	}
 
 	/**
-	 * Créneaux saisis, bruts (validés par Schedule).
+	 * Créneaux bruts (validés par Schedule) : ceux de Madrasapp pour les niveaux reliés, ceux saisis ici pour les autres.
 	 *
 	 * @return list<array<string, string>>
 	 */
 	public static function slots( int $post_id ): array {
-		return self::rows( $post_id, Fields::SLOTS, array( 'day', 'start', 'end', 'level', 'public', 'teacher', 'mode' ) );
+		$manual = self::rows( $post_id, Fields::SLOTS, array( 'day', 'start', 'end', 'level', 'public', 'teacher', 'mode', 'group' ) );
+		if ( ! Catalogue::is_connected() ) {
+			return $manual;
+		}
+
+		$format = (string) get_post_meta( $post_id, Fields::FORMAT, true );
+		$mode   = array_key_exists( $format, Fields::modes() ) ? $format : '';
+		$live   = array();
+		$levels = array();
+		foreach ( self::rows( $post_id, Fields::LEVELS, array( 'name', 'course' ) ) as $level ) {
+			if ( '' === $level['course'] ) {
+				continue;
+			}
+			$levels[] = $level['name'];
+			foreach ( Catalogue::find( (int) $level['course'] )['slots'] ?? array() as $slot ) {
+				$live[] = array(
+					'day'     => (string) $slot['day'],
+					'start'   => $slot['start'],
+					'end'     => $slot['end'],
+					'level'   => $level['name'],
+					'public'  => Fields::public_of_group( $slot['group'] ),
+					'teacher' => '',
+					'mode'    => $mode,
+					'group'   => $slot['group'],
+				);
+			}
+		}
+
+		// Un niveau relié n'a qu'une source : ses anciens créneaux saisis ici ne s'affichent plus.
+		return array_merge( $live, array_values( array_filter( $manual, static fn( array $slot ): bool => ! in_array( $slot['level'], $levels, true ) ) ) );
 	}
 
 	/**
