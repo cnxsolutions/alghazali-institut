@@ -77,7 +77,7 @@ final class Madrasapp implements Hookable {
 			return;
 		}
 
-		$rows = self::read_all();
+		$rows = self::fetch( Settings::organisation() );
 		if ( is_wp_error( $rows ) ) {
 			Courses::keep_with_error( $rows->get_error_message() );
 			return;
@@ -101,13 +101,15 @@ final class Madrasapp implements Hookable {
 	}
 
 	/**
+	 * Tous les cours publiés d'un institut, lus maintenant.
+	 *
 	 * @return array<mixed>|\WP_Error
 	 */
-	private static function read_all(): array|\WP_Error {
+	public static function fetch( string $organisation ): array|\WP_Error {
 		$rows = array();
 		$page = 1;
 		do {
-			$body = self::read( $page );
+			$body = self::read( $organisation, $page );
 			if ( is_wp_error( $body ) ) {
 				return $body;
 			}
@@ -124,9 +126,9 @@ final class Madrasapp implements Hookable {
 	/**
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	private static function read( int $page ): array|\WP_Error {
+	private static function read( string $organisation, int $page ): array|\WP_Error {
 		$response = wp_safe_remote_get(
-			add_query_arg( 'page', $page, sprintf( self::API, rawurlencode( Settings::organisation() ) ) ),
+			add_query_arg( 'page', $page, sprintf( self::API, rawurlencode( $organisation ) ) ),
 			array(
 				'timeout' => 10,
 				'headers' => array( 'Accept' => 'application/json' ),

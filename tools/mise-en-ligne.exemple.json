@@ -1,0 +1,18 @@
+{
+	"reglages": {
+		"organisation": "",
+		"registration_url": "",
+		"email": "",
+		"phone": "",
+		"whatsapp": "",
+		"address": ""
+	},
+	"mentions": {
+		"raison_sociale": "",
+		"forme": "",
+		"siege": "",
+		"numero": "",
+		"publication": "",
+		"hebergeur": ""
+	}
+}

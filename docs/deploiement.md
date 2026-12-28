@@ -4,8 +4,8 @@ Même chaîne que cnx-solutions.fr et madrasapp.com (dépôts `cnxsolutions/cnx-
 `cnxsolutions/madrasapp-site`, `docs/deploiement.md`) : **la CI construit une image Docker, le VPS ne fait que la
 tirer.** Le serveur n'a pas de clone git et ne télécharge rien lui-même. Un seul environnement, la production, et le
 noyau WordPress n'est jamais versionné : il est téléchargé à la construction de l'image, à la version épinglée dans le
-`Dockerfile`, puis vérifié fichier par fichier. Le dépôt ne contient que le thème `al-ghazzali`, l'extension
-`al-ghazzali-institut`, deux mu-plugins, le contenu de départ (`tools/seed*.php`) et cette chaîne.
+`Dockerfile`, puis vérifié fichier par fichier. Le dépôt ne contient que nos deux thèmes et nos deux extensions (l'ancien
+site et le nouveau, voir « Nouveau site »), deux mu-plugins, le contenu de départ (`tools/seed*.php`) et cette chaîne.
 
 | Déclencheur | Effet |
 |---|---|
@@ -30,14 +30,57 @@ les tests tournent à chaque envoi sur la PR. On fusionne quand ils sont verts.
 3. copie l'arborescence publique de l'image dans `public/` (`docker/publier.sh`) ;
 4. sauvegarde la base dans `/var/backups/alghazali-site/` (14 jours), puis lance `wp core update-db` **seulement si
    l'image apporte un WordPress plus récent que la base** ;
-5. relève, avec la nouvelle image, l'adresse des pages et formations publiées (40 au plus) ;
+5. relève, avec la nouvelle image, l'adresse des pages et formations publiées (40 au plus), plus une fiche de cours sur
+   le nouveau site, ou `/formations/` sur l'ancien ;
 6. bascule `fpm` et `cron` sur la nouvelle image ;
-7. vérifie `/up`, l'accueil, `/formations/` puis chaque page relevée, jusqu'à trois essais à 2 s d'intervalle par
+7. vérifie `/up`, l'accueil, puis chaque page relevée, jusqu'à trois essais à 2 s d'intervalle par
    adresse. Par nginx, en HTTPS, dès que le vhost a son certificat ; avant, en interrogeant php-fpm directement, comme
    le ferait nginx. Si l'une ne répond toujours pas 200, il recopie les fichiers publics de la version précédente et
    la remet en service.
 
+## Nouveau site : l'ouvrir, revenir à l'ancien
+
+Fusionner la PR du lot L3 ne montre rien au public : l'image contient les deux sites, et l'ancien reste ouvert. Le nouveau
+s'ouvre par une commande, quand l'institut a tout fourni. Elle ne supprime rien : les anciens contenus passent en brouillon.
+
+1. Copier `tools/mise-en-ligne.exemple.json` **hors du dépôt**, qui est public, et le remplir. `reglages` : les six champs de
+   l'écran « Institut » (téléphone, WhatsApp et adresse peuvent rester vides). `mentions` : les faits des mentions légales, tous
+   obligatoires ; `tools/pages-institut.php` dit ce que chacun attend.
+2. Essayer. Rien n'est modifié ; la commande liste ce qui manque, cours non cochés dans Madrasapp compris :
+
+   ```bash
+   docker exec -i alghazali-site-fpm wp eval-file /var/www/app/tools/basculer.php essai < mise-en-ligne.json
+   ```
+
+3. Sauvegarder la base, en root :
+
+   ```bash
+   mysqldump --single-transaction alghazali_site | gzip > /var/backups/alghazali-site/avant-nouveau-site.sql.gz
+   ```
+
+4. Ouvrir, puis vérifier :
+
+   ```bash
+   docker exec -i alghazali-site-fpm wp eval-file /var/www/app/tools/basculer.php basculer < mise-en-ligne.json
+   curl -s https://alghazali-institut.fr/up                                                             # "cours":"a_jour"
+   curl -sI https://alghazali-institut.fr/formations/ | grep -iE '^(HTTP|location)'                     # 301 vers /#cours
+   ```
+
+5. Dans la Search Console, soumettre de nouveau `/wp-sitemap.xml`.
+
+**Revenir à l'ancien site**, immédiat, contenus et réglages remis comme avant :
+
+```bash
+docker exec alghazali-site-fpm wp eval-file /var/www/app/tools/basculer.php retour
+```
+
+L'ancien thème, l'ancienne extension et leurs contenus se retirent dans une PR à part, après quelques semaines en ligne : les
+retirer plus tôt casserait le retour. Le nom de domaine change à part lui aussi (décision D2 du cadrage).
+
 ## Le contenu
+
+**Nouveau site** : les cours viennent de Madrasapp, les coordonnées de l'écran « Institut », et trois pages se modifient dans
+WordPress. Le reste de cette section décrit l'ancien site.
 
 Contrairement à madrasapp.com, **le contenu vit en base** : formations, emploi du temps, équipe, événements,
 articles et pages se modifient dans l'administration (extension `al-ghazzali-institut`). Le contenu de départ
@@ -80,11 +123,13 @@ gunzip -c /var/backups/alghazali-site/alghazali_site-AAAAMMJJ-HHMMSS-avant-sha-x
 | `wp-content/mu-plugins/alghazali-sante.php` | `/up` : base, installation, médias inscriptibles, version de l'image, âge des cours lus dans Madrasapp (`a_jour`, `perimes`, `non_relies` ; sans effet sur le statut) |
 | `wp-content/mu-plugins/alghazali-smtp.php` | envoi des courriels par le SMTP du `.env` ; journalise les échecs |
 | `tools/seed.php`, `seed-content.php`, `seed-blocks.php` | le contenu de départ, sur le poste comme à la première installation |
+| `tools/basculer.php`, `Bascule.php`, `pages-institut.php` | ouvrir le nouveau site, revenir à l'ancien |
 | `deploy/alghazali-site.compose.yml` | téléversé en `/opt/apps/alghazali-site/docker-compose.yml` à chaque déploiement |
 | `deploy/deploy.sh` | voir plus haut |
 | `deploy/bootstrap-vps.sh` | préparation du serveur, une seule fois |
 | `deploy/nginx-alghazali-site.conf` | le vhost, posé par `bootstrap-vps.sh`, servi tel quel par le test de fumée |
 | `tests/fumee.sh`, `tests/fumee-pages.php` | test de fumée de l'image, en local comme en CI |
+| `tests/bascule.php`, `tests/nouveau-site.php` | la bascule et son retour, puis le nouveau site ; joués par le test de fumée |
 | `.github/workflows/tests.yml` | `php -l`, ShellCheck, actionlint, PHPCS (indicatif), test de fumée |
 | `.github/workflows/deploy.yml` | la chaîne complète |
 

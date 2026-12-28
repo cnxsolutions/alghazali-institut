@@ -95,13 +95,15 @@ COPY --from=wordpress /build/public ./public
 COPY docker/wp-config.php docker/wp-cli.yml ./
 COPY wp-content/themes/al-ghazzali ./public/wp-content/themes/al-ghazzali
 COPY wp-content/plugins/al-ghazzali-institut ./public/wp-content/plugins/al-ghazzali-institut
-# Le nouveau site : présent dans l'image, pas encore activé (docs/cadrage.md, lot L3).
+# Le nouveau site : présent dans l'image, ouvert par tools/basculer.php (docs/deploiement.md).
 COPY wp-content/themes/imam-malik ./public/wp-content/themes/imam-malik
 COPY wp-content/plugins/institut-imam-malik ./public/wp-content/plugins/institut-imam-malik
 COPY wp-content/mu-plugins ./public/wp-content/mu-plugins
 # Le contenu de départ, joué UNE fois par docker/installer.sh. Hors de public/ :
 # publier.sh ne le copie pas chez nginx, aucun visiteur ne peut l'appeler.
-COPY tools/seed.php tools/seed-blocks.php tools/seed-content.php tools/pages-institut.php ./tools/
+COPY tools/seed.php tools/seed-blocks.php tools/seed-content.php ./tools/
+# L'ouverture du nouveau site et le retour à l'ancien, lancés à la main.
+COPY tools/basculer.php tools/Bascule.php tools/pages-institut.php tools/mise-en-ligne.exemple.json ./tools/
 
 # Le code appartient à root et reste en lecture seule pour l'uid applicatif :
 # une faille dans le site ne peut pas réécrire le code qui le sert. Seuls

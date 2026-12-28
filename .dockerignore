@@ -24,7 +24,10 @@ wp-content/mu-plugins/*
 !tools/seed.php
 !tools/seed-blocks.php
 !tools/seed-content.php
+!tools/basculer.php
+!tools/Bascule.php
 !tools/pages-institut.php
+!tools/mise-en-ligne.exemple.json
 
 # Deuxième garde, à l'intérieur des chemins autorisés.
 **/.env

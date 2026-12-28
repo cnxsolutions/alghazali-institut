@@ -41,6 +41,13 @@ final class Catalogue {
 		return array() === $this->courses;
 	}
 
+	/**
+	 * @return list<Course>
+	 */
+	public function all(): array {
+		return array_values( $this->courses );
+	}
+
 	public function find( int $id ): ?Course {
 		return $this->courses[ $id ] ?? null;
 	}

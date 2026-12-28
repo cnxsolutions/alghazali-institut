@@ -188,13 +188,23 @@ fi
 
 # ─── Pages à vérifier ────────────────────────────────────────────────────────
 # Les pages et les formations publiées (les gabarits du site), relevées avec la
-# NOUVELLE image sur la base en service, plus les listes du site. Un gabarit
-# cassé sur une page en ligne déclenche ainsi le retour arrière. Les adresses
-# sont réduites à leur chemin : l'accueil devient « / ».
-PAGES="$(wp_cli post list --post_type=page,ag_course --post_status=publish \
-  --orderby=menu_order --order=ASC --posts_per_page="$PAGES_MAX" --field=url 2>/dev/null \
-  | sed -E 's#^https?://[^/]+##' | grep -E '^/([a-z0-9][a-z0-9/-]*/)?$' || true)"
-PAGES="$(printf '%s\n/formations/\n' "$PAGES")"
+# NOUVELLE image sur la base en service. S'y ajoute l'adresse que donne le site
+# en service : une fiche de cours sur le nouveau, la liste des formations sur
+# l'ancien. Un gabarit cassé sur une page en ligne déclenche ainsi le retour
+# arrière. Les adresses sont réduites à leur chemin : l'accueil devient « / ».
+# Même commande dans tests/fumee.sh.
+# shellcheck disable=SC2016  # code PHP, pas du shell
+PAGES="$({
+  wp_cli post list --post_type=page,ag_course --post_status=publish \
+    --orderby=menu_order --order=ASC --posts_per_page="$PAGES_MAX" --field=url 2>/dev/null
+  wp_cli eval '
+    if ( class_exists( "ImamMalik\\Core\\CoursePages" ) ) {
+      $course = ImamMalik\Core\Courses::catalogue()->all()[0] ?? null;
+      echo null === $course ? "" : ImamMalik\Core\CoursePages::url( $course ), "\n";
+    } elseif ( post_type_exists( "ag_course" ) ) {
+      echo home_url( "/formations/" ), "\n";
+    }' 2>/dev/null
+} | sed -E 's#^https?://[^/]+##' | grep -E '^/([a-z0-9][a-z0-9/%-]*/)?$' || true)"
 echo "[deploy] pages publiées à vérifier : $(grep -c . <<< "$PAGES" || true)"
 
 # ─── Bascule ─────────────────────────────────────────────────────────────────
