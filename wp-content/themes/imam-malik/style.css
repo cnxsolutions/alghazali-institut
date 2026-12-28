@@ -98,7 +98,7 @@ a:hover { color: var(--green-dark); text-decoration-thickness: 2px; }
 
 .foot { margin-top: 4.5rem; padding: 1.75rem 0 2.25rem; background: var(--night); color: #fff; font: 400 1.125rem/1.6 var(--plain); }
 .foot a { color: #fff; }
-.foot p:first-child a { margin-left: 1rem; }
+.foot p:first-child { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 
 /* Fiche d'un cours et pages de texte */
 .sheet { padding-top: 2rem; }

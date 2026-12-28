@@ -19,6 +19,7 @@ add_action( 'after_setup_theme', 'imam_malik_setup' );
 add_action( 'wp_enqueue_scripts', 'imam_malik_styles', 100 );
 add_action( 'wp_head', 'imam_malik_preload_font', 1 );
 add_action( 'init', 'imam_malik_clean_up' );
+add_filter( 'allowed_block_types_all', 'imam_malik_blocks' );
 
 function imam_malik_maintenance(): void {
 	wp_die(
@@ -33,6 +34,18 @@ function imam_malik_setup(): void {
 	add_theme_support( 'html5', array( 'style', 'script' ) );
 	// Le résumé de la page « L'institut » s'affiche sur l'accueil.
 	add_post_type_support( 'page', 'excerpt' );
+	// L'éditeur montre les pages avec les polices et les couleurs du site.
+	add_theme_support( 'editor-styles' );
+	add_editor_style( 'style.css' );
+}
+
+/**
+ * Les pages du site sont du texte : des paragraphes, des titres et des listes suffisent.
+ *
+ * @return list<string>
+ */
+function imam_malik_blocks(): array {
+	return array( 'core/paragraph', 'core/heading', 'core/list', 'core/list-item' );
 }
 
 /**

@@ -80,8 +80,7 @@ virtuelle, bouton flottant, retour en haut.
 - **WordPress conservé, réduit au minimum.** La chaîne de mise en ligne (2 270 lignes : image, tests, retour arrière) fonctionne et
   reste. On remplace le thème et l'extension.
 - **Extension `institut-imam-malik`** : un client de l'API, la copie locale des cours, l'écran de réglages. Pas de type de contenu.
-  Le client existe déjà en brouillon : `src/Madrasapp/Catalogue.php`, écrit par une autre session sur la branche
-  `feat/cours-madrasapp` le 27/12/2026 (copie locale, toutes les 5 minutes, dernière copie gardée en cas d'erreur). On le reprend.
+  Le client reprend celui de la PR n° 3.
 - **Thème `imam-malik`** : affichage seul, un seul fichier CSS, aucun JavaScript.
 - **Lecture des cours** : la tâche planifiée du serveur (déjà en place, chaque minute) appelle l'API toutes les 5 minutes et range le
   résultat dans une option WordPress. Une page visitée n'attend donc jamais Madrasapp, et Google lit du HTML complet.
@@ -124,10 +123,11 @@ Ce que ce contrat ne dit pas, et ce qu'on fait :
 | ✅ API publique en ligne (27/12) | L1 | CNX (Madrasapp) | L1 |
 | Institut créé dans Madrasapp en mode « formation » : les groupes (hommes, femmes) et la liste d'attente n'existent que dans ce mode | horaires par groupe | institut, CNX | L1 |
 | Matières créées dans Madrasapp (« Sciences religieuses », « Fiqh »…) : seules « Coran » et « Langue arabe » existent d'origine | rangement des cours | institut | L1 |
-| Lien d'inscription Madrasapp couvrant tous les cours | bouton « S'inscrire » | institut | L2 |
-| E-mail, téléphone, adresse | contact | institut | L2 |
-| Raison sociale, numéro RNA ou SIREN, responsable de publication, hébergeur | mentions légales (obligatoires) | institut, CNX | L2 |
-| Relecture du texte « L'institut » et des termes religieux | L2 | institut | L2 |
+| Lien d'inscription Madrasapp couvrant tous les cours | bouton « S'inscrire » | institut | L3 |
+| E-mail, téléphone, adresse | contact | institut | L3 |
+| Raison sociale, numéro RNA ou SIREN, responsable de publication, hébergeur | mentions légales (obligatoires) | institut, CNX | L3 |
+| Relecture du texte « L'institut » (`tools/pages-institut.php`) et des termes religieux | L3 | institut | L3 |
+| Durée de conservation des journaux du serveur, à écrire dans « Confidentialité » | L3 | CNX | L3 |
 | Logo ou calligraphie du nom, deux ou trois photos de l'institut | finition ; le site tient sans | institut | L3 |
 | Nom de domaine | mise en ligne sous le nouveau nom | institut, CNX | L3, à lancer dès L0 |
 

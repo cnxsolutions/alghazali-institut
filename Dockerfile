@@ -101,7 +101,7 @@ COPY wp-content/plugins/institut-imam-malik ./public/wp-content/plugins/institut
 COPY wp-content/mu-plugins ./public/wp-content/mu-plugins
 # Le contenu de départ, joué UNE fois par docker/installer.sh. Hors de public/ :
 # publier.sh ne le copie pas chez nginx, aucun visiteur ne peut l'appeler.
-COPY tools/seed.php tools/seed-blocks.php tools/seed-content.php ./tools/
+COPY tools/seed.php tools/seed-blocks.php tools/seed-content.php tools/pages-institut.php ./tools/
 
 # Le code appartient à root et reste en lecture seule pour l'uid applicatif :
 # une faille dans le site ne peut pas réécrire le code qui le sert. Seuls
