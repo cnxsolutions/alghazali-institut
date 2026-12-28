@@ -1,0 +1,117 @@
+<?php
+/**
+ * Nouveau site (thème et extension « Institut Imam Malik »), pages servies pour de vrai par le serveur web.
+ *
+ * Dans l'image : wp eval-file tests/nouveau-site.php, lancé par tests/fumee.sh.
+ * Sur le poste : php tests/nouveau-site.php <hôte>, après tools/apercu-local.php.
+ *
+ * Les cours d'exemple remplacent la copie locale ; elle est remise en place à la fin.
+ *
+ * @package ImamMalik\Tests
+ */
+
+// Sortie console en texte brut, jamais affichée dans une page : rien à échapper.
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+
+if ( ! defined( 'ABSPATH' ) ) {
+	if ( 'cli' !== PHP_SAPI || ! isset( $argv[1] ) ) {
+		exit( "Usage : php tests/nouveau-site.php <hôte>\n" );
+	}
+	$_SERVER['HTTP_HOST']   = $argv[1];
+	$_SERVER['REQUEST_URI'] = '/';
+	require dirname( __DIR__ ) . '/wp-load.php';
+	if ( 'local' !== wp_get_environment_type() ) {
+		exit( "Refusé : WP_ENVIRONMENT_TYPE doit valoir « local ».\n" );
+	}
+}
+
+$iim_failures = 0;
+$iim_check    = static function ( string $what, bool $passed ) use ( &$iim_failures ): void {
+	echo ( $passed ? '   ok  ' : 'ÉCHEC  ' ) . $what . "\n";
+	$iim_failures += $passed ? 0 : 1;
+};
+$iim_get      = static function ( string $path ): array {
+	$response = wp_remote_get(
+		home_url( $path ),
+		array(
+			'redirection' => 0,
+			'timeout'     => 20,
+		)
+	);
+	return array(
+		'code'     => (int) wp_remote_retrieve_response_code( $response ),
+		'location' => (string) wp_remote_retrieve_header( $response, 'location' ),
+		'body'     => str_replace( "\u{A0}", ' ', (string) wp_remote_retrieve_body( $response ) ),
+	);
+};
+$iim_store    = static fn( array $rows, int $age = 0 ): bool => update_option(
+	'iim_courses',
+	array(
+		'rows'    => $rows,
+		'updated' => time() - $age,
+	),
+	false
+);
+
+$iim_previous = get_option( 'iim_courses' );
+$iim_rows     = json_decode( (string) file_get_contents( __DIR__ . '/exemples/cours.json' ), true )['data']; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichier local.
+$iim_hostile  = array(
+	'id'          => 99,
+	'name'        => '<script>alert(1)</script>',
+	'description' => '<img src=x onerror=alert(2)>',
+	'category'    => array(
+		'code'  => 'x',
+		'label' => '<b>Matière</b>',
+	),
+);
+
+$iim_store( array( ...$iim_rows, $iim_hostile ) );
+$iim_home = $iim_get( '/' );
+$iim_check( 'accueil : 200', 200 === $iim_home['code'] );
+$iim_check( 'accueil : un seul H1', 1 === substr_count( $iim_home['body'], '<h1' ) );
+$iim_check( 'accueil : aucun fichier JavaScript', ! preg_match( '/<script[^>]+src=/', $iim_home['body'] ) );
+$iim_check( 'accueil : aucune erreur PHP', ! preg_match( '#<b>(Fatal error|Warning|Notice|Deprecated)</b>#', $iim_home['body'] ) );
+$iim_check( 'accueil : crédit de la photo', str_contains( $iim_home['body'], 'Max Dawncat' ) && str_contains( $iim_home['body'], 'CC BY 2.0' ) );
+foreach ( $iim_rows as $iim_row ) {
+	$iim_check( "accueil : « {$iim_row['name']} »", str_contains( $iim_home['body'], esc_html( $iim_row['name'] ) ) );
+}
+foreach ( array( 'Lundi, 19 h 30 à 21 h (Hommes)', '6 places', 'Complet', 'Horaires bientôt annoncés' ) as $iim_text ) {
+	$iim_check( "accueil : « $iim_text »", str_contains( $iim_home['body'], $iim_text ) );
+}
+
+$iim_sheet = $iim_get( '/cours/lire-et-ecrire-larabe-14/' );
+$iim_check( 'fiche : 200', 200 === $iim_sheet['code'] );
+$iim_check( 'fiche : titre de la page', str_contains( $iim_sheet['body'], '<title>Lire et écrire l’arabe' ) );
+$iim_check( 'fiche : retours à la ligne gardés', str_contains( $iim_sheet['body'], "premières phrases.<br />\nÀ la fin" ) );
+$iim_check( 'fiche : prix', str_contains( $iim_sheet['body'], '25 € par séance' ) );
+$iim_check( 'fiche : colonne des groupes', str_contains( $iim_sheet['body'], '<td>Femmes</td>' ) );
+$iim_check( 'fiche sans groupe : pas de colonne', ! str_contains( $iim_get( '/cours/lecture-et-tajwid-13/' )['body'], 'Groupe</th>' ) );
+
+$iim_renamed = $iim_get( '/cours/ancien-nom-14/' );
+$iim_check( 'cours renommé : 301 vers sa nouvelle adresse', 301 === $iim_renamed['code'] && home_url( '/cours/lire-et-ecrire-larabe-14/' ) === $iim_renamed['location'] );
+$iim_gone = $iim_get( '/cours/cours-retire-12345/' );
+$iim_check( 'cours retiré : 404 qui mène aux cours', 404 === $iim_gone['code'] && str_contains( $iim_gone['body'], '/#cours' ) );
+
+$iim_hostile_sheet = $iim_get( '/cours/99/' );
+$iim_hostile_sheet = $iim_get( (string) wp_parse_url( $iim_hostile_sheet['location'], PHP_URL_PATH ) );
+$iim_hostile_pages = $iim_home['body'] . $iim_hostile_sheet['body'];
+$iim_check(
+	'balises reçues : échappées partout',
+	200 === $iim_hostile_sheet['code'] && str_contains( $iim_hostile_pages, '&lt;script&gt;alert(1)' ) && ! str_contains( $iim_hostile_pages, '<script>alert' )
+		&& ! str_contains( $iim_hostile_pages, '<img src=x' ) && ! str_contains( $iim_hostile_pages, '<b>Matière' )
+);
+
+$iim_store( $iim_rows, DAY_IN_SECONDS + 60 );
+$iim_old = $iim_get( '/' )['body'];
+$iim_check( 'copie de plus de 24 h : les cours restent, sans les places', str_contains( $iim_old, 'Lecture et tajwid' ) && ! str_contains( $iim_old, '6 places' ) && ! str_contains( $iim_old, 'Complet' ) );
+
+$iim_store( array() );
+$iim_check( 'aucun cours : la phrase prévue', str_contains( $iim_get( '/' )['body'], 'Les inscriptions ne sont pas encore ouvertes' ) );
+
+false === $iim_previous ? delete_option( 'iim_courses' ) : update_option( 'iim_courses', $iim_previous, false );
+
+if ( 0 !== $iim_failures ) {
+	echo "$iim_failures vérification(s) en échec\n";
+	exit( 1 );
+}
+echo "Nouveau site conforme\n";

@@ -1,0 +1,137 @@
+/*
+Theme Name: Institut Imam Malik
+Author: CNX Solutions
+Author URI: https://cnx-solutions.fr
+Description: Thème sur mesure de l'Institut Imam Malik. Une feuille de style, aucun JavaScript. Nécessite l'extension « Institut Imam Malik ».
+Version: 1.0.0
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 8.2
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: imam-malik
+*/
+
+/* Couleurs, polices et composants : docs/design.md. */
+
+@font-face { font-family: "Alegreya"; src: url("fonts/alegreya-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+/* Lettres de translittération (ḥ, ṣ, ā, ʿ) : chargées seulement si un texte en contient. */
+@font-face { font-family: "Alegreya"; src: url("fonts/alegreya-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+100-130, U+132-148, U+14A-151, U+154-17F, U+2BC, U+2BE-2BF, U+1E0C-1E0F, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E5A-1E63, U+1E6C-1E6F, U+1E92-1E93; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/alegreya-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/alegreya-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("fonts/alegreya-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* Amiri, réduite aux lettres du nom arabe de l'institut. */
+@font-face { font-family: "Amiri Nom"; src: url("fonts/amiri-nom.woff2") format("woff2"); font-display: swap; }
+
+:root {
+	--paper: #fcfaf6;
+	--ink: #1d2b2c;
+	--ink-soft: #55625f;
+	--night: #0f2a2c;
+	--green: #0e5b4d;
+	--green-dark: #0a463b;
+	--gold: #c99a3b;
+	--gold-light: #dbb05a;
+	--gold-dark: #7f5c1d;
+	--rule: #e6ddcc;
+	--book: "Alegreya", Georgia, serif;
+	--plain: "Alegreya Sans", system-ui, sans-serif;
+	--arabic: "Amiri Nom", "Traditional Arabic", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.25rem/1.55 var(--book); overflow-wrap: break-word; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-weight: 500; line-height: 1.15; text-wrap: balance; }
+ul { padding: 0; list-style: none; }
+a { color: var(--green); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--green-dark); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+.page { max-width: 68rem; margin: 0 auto; padding-inline: 1.25rem; }
+.skip { position: absolute; left: -100vw; padding: .75rem 1.25rem; background: var(--paper); }
+.skip:focus { left: 0; z-index: 1; }
+
+/* En-tête */
+.top { background: var(--night); }
+.top .page { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; padding-top: .875rem; padding-bottom: .625rem; }
+.top a { color: #fff; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top :focus-visible, .hero :focus-visible, .foot :focus-visible { outline-color: var(--gold); }
+.top__name { font-size: 1.5rem; font-weight: 600; }
+.top nav { display: flex; gap: 1.125rem; font: 500 1.1875rem/1.4 var(--plain); }
+.top nav a { padding: .5rem 0; }
+.top nav .top__join { color: var(--gold); font-weight: 700; }
+
+/* Ouverture : la photo reste intacte, le nom de l'institut s'écrit dans son ciel. */
+.hero { position: relative; background: var(--night); color: #fff; }
+.hero__photo { display: block; width: 100%; height: auto; border-bottom: 3px solid var(--gold); }
+.hero__arabic { position: absolute; top: 0; left: 0; right: 0; padding-top: 1.25rem; color: var(--night); font: 400 12.5vw/1.5 var(--arabic); text-align: center; white-space: nowrap; }
+.hero__text { margin-top: 3px; padding-top: 1.5rem; padding-bottom: 2rem; border-top: 1px solid var(--gold); }
+.hero h1 { max-width: 13em; font-size: 2.125rem; }
+.hero p { margin: .75rem 0 1.5rem; }
+
+.button { display: inline-block; padding: .8rem 1.6rem; background: var(--green); color: #fff; font: 700 1.25rem/1.2 var(--plain); text-decoration: none; }
+.button:hover { background: var(--green-dark); color: #fff; }
+.hero .button { background: var(--gold); color: var(--night); }
+.hero .button:hover { background: var(--gold-light); }
+
+.block { padding-top: 4rem; }
+.block h2 { font-size: clamp(1.75rem, 4vw, 2.375rem); }
+.block > p { max-width: 36em; margin-top: .75rem; }
+.block .button, .text + .button { margin-top: 1.5rem; }
+
+/* Les cours : une table des matières, le nom de la matière à l'encre dorée. */
+.subject { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
+.subject h3 { color: var(--gold-dark); font-size: 1.625rem; }
+.course { display: grid; gap: .125rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.course:first-child { border-top: 0; }
+.course__name { font-size: 1.4375rem; font-weight: 500; line-height: 1.25; }
+.course__who, .course__when, .course__seats { font: 400 1.1875rem/1.45 var(--plain); }
+.course__who { color: var(--ink-soft); }
+.course__when span { display: block; }
+.course__seats { font-weight: 500; }
+.course__seats--full { color: var(--ink-soft); font-weight: 400; }
+
+.contact { margin-top: .75rem; }
+.contact li { padding: .25rem 0; }
+
+.foot { margin-top: 4.5rem; padding: 1.75rem 0 2.25rem; background: var(--night); color: #fff; font: 400 1.125rem/1.6 var(--plain); }
+.foot a { color: #fff; }
+.foot p:first-child a { margin-left: 1rem; }
+
+/* Fiche d'un cours et pages de texte */
+.sheet { padding-top: 2rem; }
+.sheet__subject { color: var(--gold-dark); font-size: 1.5rem; }
+.sheet h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+.sheet__facts { margin-top: .5rem; color: var(--ink-soft); font: 400 1.25rem/1.4 var(--plain); }
+.text { max-width: 34em; margin-top: 1.5rem; }
+.text > * + * { margin-top: 1rem; }
+.text h2 { margin-top: 2.5rem; font-size: 1.75rem; }
+.text ul { padding-left: 1.25rem; list-style: disc; }
+.times { width: 100%; margin-top: 1rem; border-collapse: collapse; font: 400 1.25rem/1.4 var(--plain); }
+.times th { padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--ink); font-weight: 700; text-align: left; }
+.times td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--rule); }
+.others { display: grid; gap: 1rem; margin-top: 1rem; }
+
+/* Après les raccourcis « font », qui remettraient les chiffres elzéviriens. */
+.course__when, .course__seats, .sheet__facts, .times, .contact { font-variant-numeric: lining-nums; }
+
+@media (min-width: 52rem) {
+	.page { padding-inline: 2rem; }
+	.top nav { gap: 2rem; }
+	.hero__photo { max-height: 74vh; object-fit: cover; object-position: 50% 60%; }
+	.hero__arabic { left: max(2rem, calc(50vw - 32rem)); right: auto; padding-top: 2.25rem; font-size: min(7.5vw, 6.75rem); line-height: 1.6; }
+	.hero__text { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 3rem; padding-top: 2rem; padding-bottom: 2.25rem; }
+	.hero h1 { max-width: none; font-size: 2.75rem; }
+	.hero p { grid-column: 1; margin: .5rem 0 0; }
+	.hero .button { grid-column: 2; grid-row: 1 / span 2; }
+	.subject { display: grid; grid-template-columns: 14rem 1fr; gap: 0 2.5rem; }
+	.subject__list { margin-top: -1rem; }
+	.course { grid-template-columns: 1fr 17rem 8rem; column-gap: 2rem; align-items: baseline; }
+	.course__name, .course__who { grid-column: 1; }
+	.course__when { grid-column: 2; grid-row: 1 / span 2; }
+	.course__seats { grid-column: 3; grid-row: 1 / span 2; text-align: right; }
+	.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+	.times { max-width: 46rem; }
+}

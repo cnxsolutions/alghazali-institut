@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<ruleset name="Institut Imam Malik">
+	<description>WordPress Coding Standards, sur le nouveau thème, la nouvelle extension et leurs tests.</description>
+	<file>wp-content/themes/imam-malik</file>
+	<file>wp-content/plugins/institut-imam-malik</file>
+	<file>tests/unit</file>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="4"/>
+	<config name="minimum_wp_version" value="6.6"/>
+	<rule ref="WordPress">
+		<!-- PSR-4 : Domain\Course vit dans Domain/Course.php. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Les types sont dans les signatures ; un commentaire dit pourquoi, pas quoi. -->
+		<exclude name="Squiz.Commenting"/>
+		<exclude name="Generic.Commenting.DocComment"/>
+	</rule>
+</ruleset>

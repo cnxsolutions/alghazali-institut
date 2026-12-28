@@ -14,7 +14,9 @@
 # install-local.php ne sert que sur le poste.
 !docker/
 !wp-content/themes/al-ghazzali/
+!wp-content/themes/imam-malik/
 !wp-content/plugins/al-ghazzali-institut/
+!wp-content/plugins/institut-imam-malik/
 !wp-content/mu-plugins/
 wp-content/mu-plugins/*
 !wp-content/mu-plugins/alghazali-sante.php
