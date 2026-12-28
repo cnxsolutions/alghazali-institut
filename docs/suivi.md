@@ -1,17 +1,17 @@
 # Suivi
 
-Mis à jour le 27/12/2026.
+Mis à jour le 28/12/2026.
 
-**En cours** : L3, branche `feat/L3-bascule`.
-**Prochaine action** : fusionner les PR n° 4, 5, 6 puis 7. Le public ne voit aucun changement.
+**En cours** : rien à coder. Le nouveau site est sur le serveur, fermé : le public voit toujours l'ancien.
+**Prochaine action** : créer l'institut et ses cours dans Madrasapp, puis `basculer.php essai` (`docs/deploiement.md`).
 **Bloqué par** : l'ouverture au public attend les éléments du § 5 du cadrage. `basculer.php essai` dit lesquels.
 
 | Lot | État | Vérifié par |
 | --- | --- | --- |
-| L0 | PR n° 4, CI verte | `composer test`, `tests/nouveau-site.php` |
-| L1 | PR n° 5, CI verte | `tests/nouveau-site.php`, partie « Lecture dans Madrasapp » |
-| L2 | PR n° 6, CI verte | `tests/nouveau-site.php`, parties « Réglages » et « Pages de texte » |
-| L3 | PR n° 7, CI verte | `tests/bascule.php` |
+| L0 | fusionné, PR n° 4 | `composer test`, `tests/nouveau-site.php` |
+| L1 | fusionné, PR n° 5 | `tests/nouveau-site.php`, partie « Lecture dans Madrasapp » |
+| L2 | fusionné, PR n° 6 | `tests/nouveau-site.php`, parties « Réglages » et « Pages de texte » |
+| L3 | fusionné, PR n° 7 | `tests/bascule.php` |
 | L4 | après quelques semaines en ligne | |
 
 ## Mesures de L0 (six cours d'exemple, 375 × 812)
