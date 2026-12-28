@@ -77,7 +77,7 @@ gunzip -c /var/backups/alghazali-site/alghazali_site-AAAAMMJJ-HHMMSS-avant-sha-x
 | `docker/publier.sh` | copie l'arborescence publique vers `public/` sur l'hôte, sans jamais toucher au lien des médias |
 | `docker/cron.sh` | remplace WP-Cron : `wp cron event run --due-now` chaque minute |
 | `docker/healthcheck.sh` | ping php-fpm en FastCGI |
-| `wp-content/mu-plugins/alghazali-sante.php` | `/up` : base, installation, médias inscriptibles, version de l'image |
+| `wp-content/mu-plugins/alghazali-sante.php` | `/up` : base, installation, médias inscriptibles, version de l'image, âge des cours lus dans Madrasapp (`a_jour`, `perimes`, `non_relies` ; sans effet sur le statut) |
 | `wp-content/mu-plugins/alghazali-smtp.php` | envoi des courriels par le SMTP du `.env` ; journalise les échecs |
 | `tools/seed.php`, `seed-content.php`, `seed-blocks.php` | le contenu de départ, sur le poste comme à la première installation |
 | `deploy/alghazali-site.compose.yml` | téléversé en `/opt/apps/alghazali-site/docker-compose.yml` à chaque déploiement |

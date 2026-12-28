@@ -12,7 +12,9 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	public function boot(): void {
-		( new CoursePages() )->register();
+		foreach ( array( new CoursePages(), new Madrasapp() ) as $module ) {
+			$module->register();
+		}
 	}
 
 	/**
@@ -20,6 +22,11 @@ final class Plugin {
 	 */
 	public static function activate(): void {
 		( new CoursePages() )->add_rewrite_rule();
+		flush_rewrite_rules();
+	}
+
+	public static function deactivate(): void {
+		Madrasapp::unschedule();
 		flush_rewrite_rules();
 	}
 }
