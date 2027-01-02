@@ -38,7 +38,6 @@ PREMIERE_INSTALLATION="${PREMIERE_INSTALLATION:-0}"
 APP=alghazali-site
 HOST_DIR=/var/www/alghazali-site
 APP_UID=9007
-DOMAIN=alghazali-institut.fr
 APP_DIR=/opt/apps/$APP
 BACKUP_DIR=/var/backups/alghazali-site
 VHOST_ACTIF=/etc/nginx/sites-enabled/$APP
@@ -83,6 +82,13 @@ if ! as_app -v "$HOST_DIR:/h:ro" --entrypoint test alpine:3 -f /h/.env; then
   echo "ERREUR : $HOST_DIR/.env est absent (voir docs/deploiement.md)." >&2
   exit 1
 fi
+
+# Le nom de domaine est celui du .env, celui que WordPress sert : écrit ici en
+# dur, il ferait échouer la vérification, donc annuler chaque déploiement, entre
+# un changement de domaine et la mise à jour de ce script.
+DOMAIN="$(as_app -v "$HOST_DIR/.env:/app.env:ro" --entrypoint sed alpine:3 \
+  -nE 's#^WP_HOME="?https?://([a-z0-9.-]+).*#\1#p' /app.env | tail -1)"
+[[ -n "$DOMAIN" ]] || { echo "ERREUR : WP_HOME est absent ou illisible dans $HOST_DIR/.env." >&2; exit 1; }
 
 PREVIOUS_TAG="$(docker inspect --format '{{.Config.Image}}' "$FPM" 2>/dev/null | sed 's/.*://' || true)"
 echo "[deploy] $APP : ${PREVIOUS_TAG:-aucune version en service} -> $IMAGE_TAG"

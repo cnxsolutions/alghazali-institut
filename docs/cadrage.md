@@ -49,7 +49,7 @@ Mesures du 27/12/2026, sur un écran de téléphone de 390 × 844 :
 | `SEO-1` | Titres, descriptions, plan du site, données structurées des cours | 🟡 à réduire | L3 |
 | `MIG-1` | Rediriger chaque ancienne adresse vers la nouvelle (301) | ❌ | L3 |
 | `MIG-2` | Ouvrir le nouveau site et pouvoir revenir à l'ancien (D9) | ❌ | L3 |
-| `MIG-3` | Retirer l'ancien thème, l'ancienne extension et leurs contenus | ❌ | L4 |
+| `MIG-3` | Retirer l'ancien thème, l'ancienne extension, leurs contenus et `deploy/changer-domaine.sh` | ❌ | L4 |
 
 Les six champs de `REG-1` : identifiant de l'institut dans Madrasapp, lien d'inscription, e-mail, téléphone, WhatsApp, adresse.
 
@@ -130,7 +130,7 @@ Ce que ce contrat ne dit pas, et ce qu'on fait :
 | Relecture du texte « L'institut » (`tools/pages-institut.php`) et des termes religieux | L3 | institut | L3 |
 | Durée de conservation des journaux du serveur, à écrire dans « Confidentialité » | L3 | CNX | L3 |
 | Logo ou calligraphie du nom, deux ou trois photos de l'institut | finition ; le site tient sans | institut | L3 |
-| Nom de domaine | mise en ligne sous le nouveau nom | institut, CNX | L3, à lancer dès L0 |
+| ✅ Nom de domaine acheté (02/01) ; reste la zone Cloudflare | mise en ligne sous le nouveau nom | institut, CNX | L3 |
 
 ## 6. Lots
 
@@ -162,7 +162,7 @@ Si le délai serre, on coupe : données structurées, calligraphie, photos. On n
 | # | Question | Recommandation | État |
 | --- | --- | --- | --- |
 | D1 | Direction visuelle | structure de la maquette, vert et or actuels, photo d'une mosquée du Maroc en ouverture | ✅ maquette validée, photo de Fès comprise (décidé le 27/12) |
-| D2 | Nom de domaine | un nouveau, au nom de l'Institut Imam Malik ; l'ancien redirige. Disponibilité non vérifiée | à valider |
+| D2 | Nom de domaine | un nouveau, au nom de l'Institut Imam Malik ; l'ancien redirige | ✅ `institut-imam-malik.com`, acheté (décidé le 02/01) |
 | D3 | Cours en ligne, sur place, ou les deux | aucune : c'est un fait que seul l'institut connaît | à répondre |
 | D4 | Outil | garder WordPress, réduit : la mise en ligne fonctionne et les deux ou trois textes restent modifiables | appliquée sauf objection |
 | D5 | Inscription | un lien Madrasapp commun à tous les cours | appliquée sauf objection |

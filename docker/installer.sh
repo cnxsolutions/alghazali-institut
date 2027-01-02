@@ -1,7 +1,7 @@
 #!/bin/sh
 # Première installation de WordPress, en ligne de commande, sur une base VIDE.
 #
-#   installer.sh <adresse du site>      ex. installer.sh https://alghazali-institut.fr
+#   installer.sh <adresse du site>      ex. installer.sh https://institut-imam-malik.com
 #
 # Lancé par deploy/deploy.sh (PREMIERE_INSTALLATION=1, voir
 # docs/deploiement.md) et par tests/fumee.sh, dans un conteneur de l'image : le
@@ -16,9 +16,9 @@
 # depuis l'administration, et plus rien ne le réécrit.
 set -eu
 
-URL="${1:?usage : installer.sh <adresse du site, ex. https://alghazali-institut.fr>}"
+URL="${1:?usage : installer.sh <adresse du site, ex. https://institut-imam-malik.com>}"
 ADMIN=alghazali-admin
-ADMIN_EMAIL=contact@alghazali-institut.fr
+ADMIN_EMAIL=contact@institut-imam-malik.com
 
 if wp core is-installed 2>/dev/null; then
     echo "[installer] WordPress est déjà installé : rien à faire."

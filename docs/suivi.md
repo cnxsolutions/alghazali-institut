@@ -1,8 +1,9 @@
 # Suivi
 
-Mis à jour le 28/12/2026.
+Mis à jour le 02/01/2027.
 
-**En cours** : rien à coder. Le nouveau site est sur le serveur, fermé : le public voit toujours l'ancien.
+**En cours** : changement de domaine, branche `feat/L3-domaine-courriels`. Le nouveau site est sur le serveur, fermé : le public voit
+toujours l'ancien, à l'ancienne adresse.
 **Prochaine action** : créer l'institut et ses cours dans Madrasapp, puis `basculer.php essai` (`docs/deploiement.md`).
 **Bloqué par** : l'ouverture au public attend les éléments du § 5 du cadrage. `basculer.php essai` dit lesquels.
 
@@ -30,4 +31,4 @@ Lighthouse mobile, sur le poste : accueil 98 en performance, fiche 99 ; accessib
 deux. Les 18 anciennes adresses du contenu de départ mènent à une page qui répond 200. Après un retour à l'ancien site, contenus et
 réglages sont identiques à l'octet près.
 
-« Ghazali » ne reste que dans le nom de domaine, qui change avec la décision D2.
+« Ghazali » ne reste que dans le nom de domaine, qui change juste après l'ouverture (`docs/deploiement.md`).

@@ -39,7 +39,8 @@ RACINE="$(dirname "$ICI")"
 P="alghazali-fumee-$$"
 APP_UID=9007
 WWW_GID=33                      # www-data sous Debian et Ubuntu
-DOMAIN=alghazali-institut.fr
+DOMAIN=institut-imam-malik.com
+ANCIEN_DOMAINE=alghazali-institut.fr   # y renvoie, voir le vhost
 THEME=/wp-content/themes/al-ghazzali
 MYSQL_IMAGE=mysql:8.0
 NGINX_IMAGE=nginx:1.24          # la version d'Ubuntu 24.04, image Debian (www-data = 33)
@@ -316,6 +317,7 @@ sed -e 's/127\.0\.0\.1:9007/fpm:9000/' -e '/listen \[::\]/d' \
 # shellcheck disable=SC2016  # $… pour le shell du conteneur
 docker create --name "$P-nginx" --network "$P" \
   --network-alias "$DOMAIN" --network-alias "www.$DOMAIN" \
+  --network-alias "$ANCIEN_DOMAINE" --network-alias "www.$ANCIEN_DOMAINE" \
   -v "$P-public:/var/www/alghazali-site/public:nocopy" \
   -v "$P-uploads:/var/www/alghazali-site/uploads:nocopy" \
   "$NGINX_IMAGE" sh -c "sed -i 's/^user .*/user www-data;/' /etc/nginx/nginx.conf \
@@ -345,9 +347,11 @@ attendu "http://$DOMAIN/wp-includes/css/dashicons.min.css" 200
 # Le contenu de départ reste dans l'image, hors de public/.
 attendu "http://$DOMAIN/tools/seed.php" 404
 
-REDIR="$(web -o /dev/null -w '%{http_code} %{redirect_url}' "http://www.$DOMAIN/contact/?a=1")"
-[[ "$REDIR" == "301 http://$DOMAIN/contact/?a=1" ]] || echec "www : $REDIR"
-ok "www -> $REDIR"
+for nom in "www.$DOMAIN" "$ANCIEN_DOMAINE" "www.$ANCIEN_DOMAINE"; do
+  REDIR="$(web -o /dev/null -w '%{http_code} %{redirect_url}' "http://$nom/contact/?a=1")"
+  [[ "$REDIR" == "301 http://$DOMAIN/contact/?a=1" ]] || echec "$nom : $REDIR"
+  ok "$nom -> $REDIR"
+done
 REDIR="$(web -o /dev/null -w '%{http_code} %{redirect_url}' "http://$DOMAIN/wp-login.php")"
 [[ "$REDIR" == "302 https://$DOMAIN/wp-login.php" ]] || echec "FORCE_SSL_ADMIN : $REDIR"
 ok "connexion forcée en HTTPS : $REDIR"

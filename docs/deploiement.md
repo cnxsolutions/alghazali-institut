@@ -9,7 +9,7 @@ site et le nouveau, voir « Nouveau site »), deux mu-plugins, le contenu de dé
 
 | Déclencheur | Effet |
 |---|---|
-| push sur `main` | tests, image `ghcr.io/cnxsolutions/alghazali-institut:sha-<7>`, mise en ligne sur alghazali-institut.fr |
+| push sur `main` | tests, image `ghcr.io/cnxsolutions/alghazali-institut:sha-<7>`, mise en ligne sur institut-imam-malik.com |
 | Actions › Déploiement › *Run workflow* | redéploie l'image de son choix : c'est le **retour arrière** |
 | idem, case « première installation » | une seule fois : installe WordPress et le contenu de départ sur la base vide |
 
@@ -66,7 +66,7 @@ s'ouvre par une commande, quand l'institut a tout fourni. Elle ne supprime rien 
    curl -sI https://alghazali-institut.fr/formations/ | grep -iE '^(HTTP|location)'                     # 301 vers /#cours
    ```
 
-5. Dans la Search Console, soumettre de nouveau `/wp-sitemap.xml`.
+5. Changer de nom de domaine (ci-dessous).
 
 **Revenir à l'ancien site**, immédiat, contenus et réglages remis comme avant :
 
@@ -75,7 +75,38 @@ docker exec alghazali-site-fpm wp eval-file /var/www/app/tools/basculer.php reto
 ```
 
 L'ancien thème, l'ancienne extension et leurs contenus se retirent dans une PR à part, après quelques semaines en ligne : les
-retirer plus tôt casserait le retour. Le nom de domaine change à part lui aussi (décision D2 du cadrage).
+retirer plus tôt casserait le retour.
+
+## Changer de nom de domaine
+
+De `alghazali-institut.fr` à `institut-imam-malik.com` (décision D2 du cadrage). Fusionner la PR ne change rien au public : l'adresse du site est
+celle du `.env` du serveur, et c'est `deploy/changer-domaine.sh` qui la change. À faire **juste après l'ouverture du nouveau site** :
+plus tôt, le nouveau nom montrerait l'ancien.
+
+1. **Cloudflare** : ajouter le domaine, et recopier chez Hostinger les serveurs de noms que Cloudflare donne s'ils diffèrent. Y créer un
+   enregistrement A `@` vers l'adresse du VPS et un CNAME `www` vers `institut-imam-malik.com`, en **« DNS only » (nuage gris)**.
+2. **Fusionner la PR** et attendre la fin de la mise en ligne : elle pose un `deploy.sh` qui suit l'adresse du `.env`.
+3. **Essayer**, en root. Rien n'est modifié ; la commande liste ce qui manque, DNS compris :
+
+   ```bash
+   scp deploy/changer-domaine.sh deploy/nginx-alghazali-site.conf root@$VPS:/root/alghazali-bootstrap/
+   ssh root@$VPS bash /root/alghazali-bootstrap/changer-domaine.sh essai
+   ```
+
+4. **Changer** : certificat, sauvegarde, adresse du site, liens en base, vhost, puis vérification. Au moindre échec, l'ancienne adresse
+   est remise. Le site est coupé quelques secondes.
+
+   ```bash
+   ssh root@$VPS bash /root/alghazali-bootstrap/changer-domaine.sh changer
+   ```
+
+5. **Google** : déclarer `https://institut-imam-malik.com` dans la Search Console, y soumettre `/wp-sitemap.xml`, puis lancer l'outil
+   « Changement d'adresse » depuis l'ancien site.
+
+**Garder `alghazali-institut.fr`** et sa zone DNS : il renvoie chaque ancienne page vers la nouvelle. Le jour où il est abandonné, retirer
+d'abord son bloc du vhost, puis `certbot delete --cert-name alghazali-institut.fr`.
+
+`changer-domaine.sh retour` remet l'ancienne adresse. À n'utiliser que tout de suite : les navigateurs et Google retiennent la redirection.
 
 ## Le contenu
 
@@ -127,7 +158,8 @@ gunzip -c /var/backups/alghazali-site/alghazali_site-AAAAMMJJ-HHMMSS-avant-sha-x
 | `deploy/alghazali-site.compose.yml` | téléversé en `/opt/apps/alghazali-site/docker-compose.yml` à chaque déploiement |
 | `deploy/deploy.sh` | voir plus haut |
 | `deploy/bootstrap-vps.sh` | préparation du serveur, une seule fois |
-| `deploy/nginx-alghazali-site.conf` | le vhost, posé par `bootstrap-vps.sh`, servi tel quel par le test de fumée |
+| `deploy/nginx-alghazali-site.conf` | le vhost, posé par `bootstrap-vps.sh`, servi tel quel par le test de fumée ; l'ancien nom de domaine y renvoie vers le nouveau |
+| `deploy/changer-domaine.sh` | changer l'adresse du site, une seule fois (« Changer de nom de domaine ») |
 | `tests/fumee.sh`, `tests/fumee-pages.php` | test de fumée de l'image, en local comme en CI |
 | `tests/bascule.php`, `tests/nouveau-site.php` | la bascule et son retour, puis le nouveau site ; joués par le test de fumée |
 | `.github/workflows/tests.yml` | `php -l`, ShellCheck, actionlint, PHPCS (indicatif), test de fumée |
@@ -165,7 +197,7 @@ dépôt, qui est public.
 VPS=<adresse du VPS>
 ```
 
-1. **DNS** : la zone de `alghazali-institut.fr` est chez Cloudflare. Y créer deux enregistrements A, `@` et `www`,
+1. **DNS** : la zone de `institut-imam-malik.com` est chez Cloudflare. Y créer deux enregistrements A, `@` et `www`,
    vers l'adresse du VPS, en **« DNS only » (nuage gris)**, comme madrasapp.com qui répond directement par l'adresse
    du VPS : le certificat est celui de Let's Encrypt, posé par certbot sur le VPS, et le proxy de Cloudflare
    s'interposerait avec le sien. Les étapes 2 à 5 n'en dépendent pas : seul le certificat (étape 6) attend que le
@@ -211,15 +243,15 @@ VPS=<adresse du VPS>
 
    Puis **première installation** : Actions › Déploiement › *Run workflow*, branche `main`, case « première
    installation » cochée. WordPress s'installe en ligne de commande sur la base vide (compte `alghazali-admin`,
-   adresse `contact@alghazali-institut.fr`, mot de passe aléatoire que personne ne voit), le contenu de départ est
+   adresse `contact@institut-imam-malik.com`, mot de passe aléatoire que personne ne voit), le contenu de départ est
    créé, et le site tourne sur le port 9007, vérifié par php-fpm.
 
-6. **Certificat**, en root sur le VPS, dès que `dig +short alghazali-institut.fr` et `www` répondent l'adresse du
+6. **Certificat**, en root sur le VPS, dès que `dig +short institut-imam-malik.com` et `www` répondent l'adresse du
    VPS. certbot ajoute l'écoute 443 et la redirection HTTP → HTTPS au vhost, puis recharge nginx :
 
    ```bash
-   certbot --nginx -d alghazali-institut.fr -d www.alghazali-institut.fr --redirect
-   curl -s https://alghazali-institut.fr/up
+   certbot --nginx -d institut-imam-malik.com -d www.institut-imam-malik.com --redirect
+   curl -s https://institut-imam-malik.com/up
    ```
 
    Les déploiements suivants vérifient alors le site par nginx en HTTPS, comme un visiteur.
@@ -230,7 +262,7 @@ VPS=<adresse du VPS>
    docker exec -it alghazali-site-fpm wp user update alghazali-admin --prompt=user_pass
    ```
 
-   Si l'adresse `contact@alghazali-institut.fr` n'existe pas, mettre la vraie :
+   Si l'adresse `contact@institut-imam-malik.com` n'existe pas, mettre la vraie :
    `docker exec alghazali-site-fpm wp user update alghazali-admin --user_email=<adresse>` et
    `docker exec alghazali-site-fpm wp option update admin_email <adresse>`.
 
@@ -238,9 +270,11 @@ VPS=<adresse du VPS>
    événements, renseigner les liens de la plateforme élèves (Apparence › Personnaliser › Al Ghazali Institut ›
    Plateforme élèves).
 
-9. **Google** : déclarer `https://alghazali-institut.fr` dans la Search Console et y soumettre `/wp-sitemap.xml`.
+9. **Google** : déclarer `https://institut-imam-malik.com` dans la Search Console et y soumettre `/wp-sitemap.xml`.
 
 ## Courriel
+
+Les courriels aux élèves (inscription, mot de passe) partent de Madrasapp, pas d'ici : aucun SMTP n'est branché, et c'est voulu.
 
 L'image n'a pas de sendmail. Tant que `SMTP_HOST` est vide dans le `.env`, **aucun courriel ne part** ; chaque échec
 est journalisé (`docker logs alghazali-site-fpm | grep courriel`). Le site n'a aucun formulaire : seuls les courriels
@@ -248,7 +282,7 @@ de l'administration sont concernés (mot de passe oublié, alertes de WordPress)
 
 Pour brancher un SMTP, renseigner `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` et
 `SMTP_FROM` dans `/var/www/alghazali-site/.env` (en root). L'effet est immédiat. Expédier depuis une adresse
-`@alghazali-institut.fr` impose d'abord d'ajouter dans la zone DNS du domaine les enregistrements SPF et DKIM du
+`@institut-imam-malik.com` impose d'abord d'ajouter dans la zone DNS du domaine les enregistrements SPF et DKIM du
 fournisseur.
 
 ## WP-CLI
