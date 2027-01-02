@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Al Ghazali Institut : alghazali-site (alghazali-institut.fr)
+# Institut Imam Malik : alghazali-site (institut-imam-malik.com)
 #
 # Téléversé dans /opt/apps/alghazali-site/docker-compose.yml par la CI à chaque
 # déploiement (.github/workflows/deploy.yml), puis lancé par deploy.sh. Ne pas
