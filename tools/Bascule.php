@@ -185,7 +185,9 @@ final class Iim_Bascule {
 		update_option( 'page_on_front', 0 );
 		update_option( 'page_for_posts', 0 );
 		update_option( 'wp_page_for_privacy_policy', get_page_by_path( 'politique-de-confidentialite' )->ID );
-		// Lit aussitôt les cours : l'extension suit ce réglage.
+		// Lit aussitôt les cours : l'extension suit ce réglage. Effacé d'abord, sinon une deuxième ouverture, avec le même
+		// institut, garderait les cours de la première.
+		delete_option( Settings::OPTION );
 		update_option( Settings::OPTION, $settings );
 		self::forget_addresses();
 	}
