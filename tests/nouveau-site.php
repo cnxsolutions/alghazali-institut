@@ -157,8 +157,10 @@ $iim_check( 'aucun moyen de contact : ni section, ni lien d’en-tête', ! str_c
 // Pages de texte : complètes dès que les faits légaux sont connus.
 $iim_tools = is_dir( ABSPATH . 'tools' ) ? ABSPATH . 'tools' : dirname( ABSPATH ) . '/tools';
 require_once $iim_tools . '/pages-institut.php';
-$iim_text = implode( '', array_column( iim_pages( IIM_LEGAL_FACTS, 'contact@example.org' ), 'content' ) );
-$iim_check( 'pages légales : aucun crochet, chaque fait présent', ! str_contains( $iim_text, '[' ) && array() === array_filter( IIM_LEGAL_FACTS, static fn( string $fact ): bool => ! str_contains( $iim_text, esc_html( $fact ) ) ) );
+$iim_legal = static fn( array $facts ): string => implode( '', array_column( iim_pages( $facts, 'contact@example.org', '01 99 00 12 34' ), 'content' ) );
+$iim_text  = $iim_legal( IIM_LEGAL_FACTS );
+$iim_check( 'pages légales : aucun crochet, chaque fait présent', ! str_contains( $iim_text, '[' ) && str_contains( $iim_text, '01 99 00 12 34' ) && array() === array_filter( IIM_LEGAL_FACTS, static fn( string $fact ): bool => ! str_contains( $iim_text, esc_html( $fact ) ) ) );
+$iim_check( 'pages légales : un numéro s’affiche, son absence ne laisse pas de trou', str_contains( $iim_legal( array( 'numero' => 'RNA W000000000' ) + IIM_LEGAL_FACTS ), 'RNA W000000000.<br>Publication' ) && ! str_contains( $iim_text, '<br>.' ) );
 $iim_check( 'page de texte : 200, un seul H1', 200 === $iim_get( '/mentions-legales/' )['code'] && 1 === substr_count( $iim_get( '/mentions-legales/' )['body'], '<h1' ) );
 
 // Lecture dans Madrasapp : $iim_answers donne la réponse de chaque page.

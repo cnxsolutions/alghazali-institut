@@ -419,10 +419,10 @@ ok "service cron : une passe sans erreur, arrêt immédiat sur SIGTERM"
 # En dernier : cette étape change de thème et d'extension sur la base de test.
 etape "Nouveau site : la bascule, comme dans docs/deploiement.md"
 basculer() { docker run --rm -i "${APP[@]}" "$IMAGE_REF" wp eval-file /var/www/app/tools/basculer.php "$@" 2>&1; }
-if SORTIE="$(basculer essai < "$RACINE/tools/mise-en-ligne.exemple.json")" || [[ "$SORTIE" != *"9 point(s) à régler"* ]]; then
+if SORTIE="$(basculer essai < "$RACINE/tools/mise-en-ligne.exemple.json")" || [[ "$SORTIE" != *"8 point(s) à régler"* ]]; then
   echec "un fichier de mise en ligne vide aurait dû être refusé : $SORTIE"
 fi
-ok "fichier de mise en ligne vide : refusé, 9 points à régler"
+ok "fichier de mise en ligne vide : refusé, 8 points à régler"
 if SORTIE="$(basculer retour < /dev/null)" || [[ "$SORTIE" != *"rien à défaire"* ]]; then
   echec "retour sans bascule : $SORTIE"
 fi

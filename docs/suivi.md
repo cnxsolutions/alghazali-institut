@@ -2,10 +2,10 @@
 
 Mis à jour le 02/01/2027.
 
-**En cours** : changement de domaine, branche `feat/L3-domaine-courriels`. Le nouveau site est sur le serveur, fermé : le public voit
-toujours l'ancien, à l'ancienne adresse.
-**Prochaine action** : créer l'institut et ses cours dans Madrasapp, puis `basculer.php essai` (`docs/deploiement.md`).
-**Bloqué par** : l'ouverture au public attend les éléments du § 5 du cadrage. `basculer.php essai` dit lesquels.
+**En cours** : ouverture du nouveau site, branche `feat/L3-ouvrir-sans-cours`. Il est sur le serveur, fermé : le public voit toujours
+l'ancien, à l'ancienne adresse.
+**Prochaine action** : réunir les derniers faits légaux, puis `basculer.php essai` et `basculer` (`docs/deploiement.md`).
+**Bloqué par** : adresse et téléphone de l'éditeur ; zone Cloudflare de `institut-imam-malik.com`, dont dépend l'e-mail de contact.
 
 | Lot | État | Vérifié par |
 | --- | --- | --- |

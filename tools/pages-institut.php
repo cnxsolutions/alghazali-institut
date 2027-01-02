@@ -11,24 +11,29 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Faits légaux attendus par iim_pages(). Aucun n'est inventé : ils viennent de l'institut et de l'hébergeur.
+ *
+ * S'y ajoutent le téléphone et l'e-mail, pris dans les réglages, et « numero » (RNA, SIREN), facultatif : il n'existe
+ * que si l'éditeur est inscrit à un registre. Source : loi n° 2004-575 du 21 juin 2004, article 1-1.
  */
 const IIM_LEGAL_FACTS = array(
-	'raison_sociale' => 'raison sociale de l’éditeur du site',
-	'forme'          => 'forme juridique, par exemple « association loi 1901 »',
-	'siege'          => 'adresse du siège',
-	'numero'         => 'numéro RNA ou SIREN, avec son nom',
+	'raison_sociale' => 'éditeur du site : raison sociale, ou nom et prénom pour une personne seule',
+	'forme'          => 'forme juridique, par exemple « association loi 1901 » ou « entrepreneur individuel »',
+	'siege'          => 'adresse de l’éditeur',
 	'publication'    => 'nom du directeur ou de la directrice de la publication',
 	'hebergeur'      => 'hébergeur : nom, adresse, téléphone',
 );
 
 /**
- * @param array<string, string> $legal   Faits légaux, une valeur par clé de IIM_LEGAL_FACTS.
+ * @param array<string, string> $legal   Faits légaux, une valeur par clé de IIM_LEGAL_FACTS, et « numero » s'il existe.
  * @param string                $contact E-mail de l'institut.
+ * @param string                $phone   Téléphone de l'institut.
  * @return array<string, array{title: string, excerpt: string, content: string}> Pages, par adresse.
  */
-function iim_pages( array $legal, string $contact ): array {
+function iim_pages( array $legal, string $contact, string $phone ): array {
 	$legal   = array_map( 'esc_html', $legal );
 	$contact = esc_html( $contact );
+	$phone   = esc_html( $phone );
+	$number  = '' === trim( $legal['numero'] ?? '' ) ? '' : "{$legal['numero']}.<br>";
 	$title   = static fn( string $text ): string => "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">{$text}</h2>\n<!-- /wp:heading -->\n\n";
 	$text    = static fn( string $html ): string => "<!-- wp:paragraph -->\n<p>{$html}</p>\n<!-- /wp:paragraph -->\n\n";
 	$name    = 'L’institut porte le nom de Mâlik ibn Anas, qui a enseigné à Médine au huitième siècle. Son livre, al-Muwatta’, est l’un des plus anciens recueils de hadiths et de droit qui nous soient parvenus.';
@@ -49,7 +54,7 @@ function iim_pages( array $legal, string $contact ): array {
 			'title'   => 'Mentions légales',
 			'excerpt' => '',
 			'content' => $title( 'Éditeur du site' )
-				. $text( "{$legal['raison_sociale']}, {$legal['forme']}.<br>Siège : {$legal['siege']}.<br>{$legal['numero']}.<br>Publication : {$legal['publication']}.<br>Contact : {$contact}." )
+				. $text( "{$legal['raison_sociale']}, {$legal['forme']}.<br>Adresse : {$legal['siege']}.<br>{$number}Publication : {$legal['publication']}.<br>Téléphone : {$phone}.<br>E-mail : {$contact}." )
 				. $title( 'Hébergement' )
 				. $text( "{$legal['hebergeur']}." )
 				. $title( 'Conception' )
