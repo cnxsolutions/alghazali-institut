@@ -30,9 +30,9 @@ final class Iim_Bascule {
 	private const NAME       = 'Institut Imam Malik';
 	private const TAGLINE    = 'Cours d’arabe, de Coran et de sciences religieuses, pour les adultes et les enfants';
 	private const REQUIRED   = array(
-		'organisation'     => 'identifiant de l’institut dans Madrasapp',
-		'registration_url' => 'lien d’inscription',
-		'email'            => 'e-mail de contact',
+		'organisation' => 'identifiant de l’institut dans Madrasapp',
+		'email'        => 'e-mail de contact',
+		'phone'        => 'téléphone, obligatoire dans les mentions légales',
 	);
 
 	/**
@@ -42,9 +42,23 @@ final class Iim_Bascule {
 
 	/**
 	 * @param array<string, string> $settings Les six réglages de l'écran « Institut ».
-	 * @param array<string, string> $legal    Les faits de IIM_LEGAL_FACTS.
+	 * @param array<string, string> $legal    Les faits de IIM_LEGAL_FACTS, et « numero » s'il existe.
 	 */
 	public function __construct( private readonly array $settings, private readonly array $legal ) {}
+
+	/**
+	 * Ce qui n'empêche pas d'ouvrir, mais doit être voulu. Rempli par problems(), qui interroge Madrasapp.
+	 *
+	 * @var list<string>
+	 */
+	private array $notices = array();
+
+	/**
+	 * @return list<string>
+	 */
+	public function notices(): array {
+		return $this->notices;
+	}
 
 	public static function is_done(): bool {
 		return false !== get_option( self::BEFORE );
@@ -56,12 +70,19 @@ final class Iim_Bascule {
 	 * @return list<string>
 	 */
 	public function problems(): array {
-		$problems = array();
+		$problems      = array();
+		$this->notices = array();
 		foreach ( IIM_LEGAL_FACTS as $key => $label ) {
 			$value = trim( (string) ( $this->legal[ $key ] ?? '' ) );
 			if ( '' === $value || str_contains( $value, '[' ) ) {
 				$problems[] = "Mentions légales : il manque « $key » ($label).";
 			}
+		}
+		$number = trim( (string) ( $this->legal['numero'] ?? '' ) );
+		if ( str_contains( $number, '[' ) ) {
+			$problems[] = 'Mentions légales : « numero » est encore à compléter, ou à laisser vide.';
+		} elseif ( '' === $number ) {
+			$this->notices[] = 'Mentions légales sans numéro : permis seulement si l’éditeur n’est inscrit à aucun registre (RNA, SIREN).';
 		}
 
 		$settings = $this->clean_settings();
@@ -79,7 +100,9 @@ final class Iim_Bascule {
 			if ( is_wp_error( $rows ) ) {
 				$problems[] = 'Madrasapp : ' . $rows->get_error_message();
 			} elseif ( Catalogue::from_rows( $rows, time(), time() )->is_empty() ) {
-				$problems[] = 'Madrasapp : aucun cours n’est coché « Afficher sur le site web ».';
+				$this->notices[] = 'Aucun cours n’est coché « Afficher sur le site web » dans Madrasapp : l’accueil dira « Les inscriptions ne sont pas encore ouvertes ».';
+			} elseif ( '' === $settings['registration_url'] ) {
+				$problems[] = 'Réglages : il manque « registration_url » (lien d’inscription), des cours sont affichés.';
 			}
 		}
 		if ( self::is_done() ) {
@@ -93,7 +116,7 @@ final class Iim_Bascule {
 			return;
 		}
 		$settings = $this->clean_settings();
-		$pages    = iim_pages( $this->legal, $settings['email'] );
+		$pages    = iim_pages( $this->legal, $settings['email'], $settings['phone'] );
 
 		// Sans utilisateur connecté, WordPress retirerait des balises des contenus enregistrés.
 		kses_remove_filters();

@@ -77,7 +77,7 @@ $iim_check( 'ancien site : ' . count( $iim_old_addresses ) . ' adresses relevée
 
 // Rien n'est renseigné : la bascule se refuse et dit tout ce qui manque.
 $iim_problems = ( new Iim_Bascule( array(), array( 'numero' => '[Numéro RNA]' ) ) )->problems();
-$iim_check( 'sans les faits : 6 mentions légales et 3 réglages réclamés', 9 === count( $iim_problems ), implode( ' / ', $iim_problems ) );
+$iim_check( 'sans les faits : 6 mentions légales, dont un numéro à compléter, et 3 réglages réclamés', 9 === count( $iim_problems ), implode( ' / ', $iim_problems ) );
 $iim_check( 'essai : rien n’est modifié', $iim_snapshot() === $iim_before );
 
 $iim_rows     = json_decode( (string) file_get_contents( __DIR__ . '/exemples/cours.json' ), true )['data']; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichier local.
@@ -101,17 +101,26 @@ add_filter(
 	10,
 	3
 );
-$iim_switch = new Iim_Bascule(
-	array(
-		'organisation'     => 'institut-imam-malik',
-		'registration_url' => 'https://example.org/inscription',
-		'email'            => 'contact@example.org',
-		'phone'            => '01 99 00 12 34',
-	),
-	IIM_LEGAL_FACTS
+$iim_settings = array(
+	'organisation' => 'institut-imam-malik',
+	'email'        => 'contact@example.org',
+	'phone'        => '01 99 00 12 34',
 );
-$iim_check( 'aucun cours coché dans Madrasapp : refus', 1 === count( $iim_switch->problems() ) );
+
+// Ouvrir avant la rentrée : ni cours, ni lien d'inscription, ni numéro d'immatriculation.
+$iim_early = new Iim_Bascule( $iim_settings, IIM_LEGAL_FACTS );
+$iim_check( 'aucun cours coché, aucun numéro : prêt, et les deux sont signalés', array() === $iim_early->problems() && 2 === count( $iim_early->notices() ), implode( ' / ', $iim_early->problems() ) );
+$iim_early->run();
+$iim_home = $iim_get( home_url( '/' ) );
+$iim_check( 'ouverture sans cours : la phrase prévue, sans bouton d’inscription', 200 === $iim_home['code'] && str_contains( $iim_home['body'], 'Les inscriptions ne sont pas encore ouvertes' ) && ! str_contains( $iim_home['body'], 'S’inscrire' ) );
+$iim_maps = preg_match_all( '#<loc>([^<]+)</loc>#', $iim_get( home_url( '/wp-sitemap.xml' ) )['body'], $iim_match ) ? $iim_match[1] : array();
+$iim_check( 'ouverture sans cours : le plan du site n’annonce que des adresses qui répondent', array() !== $iim_maps && array() === array_filter( $iim_maps, static fn( string $url ): bool => 200 !== $iim_get( $url )['code'] ), implode( ' ', $iim_maps ) );
+Iim_Bascule::undo();
+$iim_check( 'retour après une ouverture sans cours : identique', $iim_snapshot() === $iim_before );
+
 $iim_received = $iim_rows;
+$iim_check( 'des cours cochés sans lien d’inscription : refus', 1 === count( $iim_early->problems() ), implode( ' / ', $iim_early->problems() ) );
+$iim_switch = new Iim_Bascule( array( 'registration_url' => 'https://example.org/inscription' ) + $iim_settings, IIM_LEGAL_FACTS );
 $iim_check( 'tout est renseigné : prêt', array() === $iim_switch->problems(), implode( ' / ', $iim_switch->problems() ) );
 
 $iim_switch->run();

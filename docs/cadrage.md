@@ -126,7 +126,7 @@ Ce que ce contrat ne dit pas, et ce qu'on fait :
 | Matières créées dans Madrasapp (« Sciences religieuses », « Fiqh »…) : seules « Coran » et « Langue arabe » existent d'origine | rangement des cours | institut | L1 |
 | Lien d'inscription Madrasapp couvrant tous les cours | bouton « S'inscrire » | institut | L3 |
 | E-mail, téléphone, adresse | contact | institut | L3 |
-| Raison sociale, numéro RNA ou SIREN, responsable de publication, hébergeur | mentions légales (obligatoires) | institut, CNX | L3 |
+| Éditeur, adresse, téléphone, numéro RNA ou SIREN s'il existe, responsable de publication, hébergeur | mentions légales (obligatoires) | institut, CNX | L3 |
 | Relecture du texte « L'institut » (`tools/pages-institut.php`) et des termes religieux | L3 | institut | L3 |
 | Durée de conservation des journaux du serveur, à écrire dans « Confidentialité » | L3 | CNX | L3 |
 | Logo ou calligraphie du nom, deux ou trois photos de l'institut | finition ; le site tient sans | institut | L3 |
@@ -169,7 +169,7 @@ Si le délai serre, on coupe : données structurées, calligraphie, photos. On n
 | D6 | Trois articles du blog | passés en brouillon et redirigés vers l'accueil, donc récupérables | appliquée sauf objection |
 | D7 | Noms internes du serveur, de la base et de l'image Docker | inchangés : invisibles du public, et les renommer mettrait la production en risque | appliquée sauf objection |
 | D8 | Branche `feat/cours-madrasapp`, qui branche l'API dans l'ancienne extension | la fusionner après la PR n° 24 de Madrasapp : sans adresse réglée, elle ne change rien à l'affichage, et L1 reprend son client de l'API déjà testé. Ne pas relier les anciens « niveaux », que la refonte supprime | ✅ fusionnée et en ligne (27/12) |
-| D9 | Ouverture du nouveau site | par une commande, et non par le merge : elle refuse de s'exécuter tant qu'un fait légal, un réglage ou les cours manquent, et l'ancien site se remet de la même façon. L'ancien code reste donc jusqu'à L4 | appliquée sauf objection |
+| D9 | Ouverture du nouveau site | par une commande, et non par le merge : elle refuse de s'exécuter tant qu'un fait légal ou un réglage manque (les cours peuvent suivre, depuis le 02/01), et l'ancien site se remet de la même façon. L'ancien code reste donc jusqu'à L4 | appliquée sauf objection |
 
 ## 8. Risques
 

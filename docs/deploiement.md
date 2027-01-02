@@ -44,9 +44,11 @@ Fusionner la PR du lot L3 ne montre rien au public : l'image contient les deux s
 s'ouvre par une commande, quand l'institut a tout fourni. Elle ne supprime rien : les anciens contenus passent en brouillon.
 
 1. Copier `tools/mise-en-ligne.exemple.json` **hors du dépôt**, qui est public, et le remplir. `reglages` : les six champs de
-   l'écran « Institut » (téléphone, WhatsApp et adresse peuvent rester vides). `mentions` : les faits des mentions légales, tous
-   obligatoires ; `tools/pages-institut.php` dit ce que chacun attend.
-2. Essayer. Rien n'est modifié ; la commande liste ce qui manque, cours non cochés dans Madrasapp compris :
+   l'écran « Institut » (WhatsApp et adresse peuvent rester vides ; le lien d'inscription aussi, tant qu'aucun cours n'est coché).
+   `mentions` : les faits des mentions légales ; `tools/pages-institut.php` dit ce que chacun attend. Seul `numero` peut rester vide,
+   si l'éditeur n'est inscrit à aucun registre.
+2. Essayer. Rien n'est modifié ; la commande liste ce qui manque. Sans cours coché dans Madrasapp, elle le signale mais accepte
+   d'ouvrir : l'accueil dit « Les inscriptions ne sont pas encore ouvertes », et les cours s'affichent dès qu'ils sont cochés.
 
    ```bash
    docker exec -i alghazali-site-fpm wp eval-file /var/www/app/tools/basculer.php essai < mise-en-ligne.json

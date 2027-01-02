@@ -42,6 +42,9 @@ $iim_problems = $iim_switch->problems();
 foreach ( $iim_problems as $iim_problem ) {
 	WP_CLI::log( "À régler : $iim_problem" );
 }
+foreach ( $iim_switch->notices() as $iim_notice ) {
+	WP_CLI::log( "À savoir : $iim_notice" );
+}
 if ( array() !== $iim_problems ) {
 	WP_CLI::error( count( $iim_problems ) . ' point(s) à régler. Rien n’a été modifié.' );
 }
